@@ -21,7 +21,8 @@
     "web": {
       "favicon": "./assets/avatar.png",
       "name": "_IDK | Minecraft Community Manager",
-      "bundler": "metro"
+      "bundler": "metro",
+      "output": "single"
     }
   }
 }
