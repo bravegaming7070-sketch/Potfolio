@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  Easing,
   Image,
   ImageStyle,
   Platform,
@@ -24,6 +25,8 @@ interface NavbarProps {
   onScrollTop: () => void;
 }
 
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
+
 export function Navbar({
   activeSection,
   scrollProgress,
@@ -34,45 +37,75 @@ export function Navbar({
   const { width } = useWindowDimensions();
   const isCompact = width < 920;
   const [menuOpen, setMenuOpen] = useState(false);
+
   const pulseAnim = useRef(new Animated.Value(0.6)).current;
+  const auroraAnim = useRef(new Animated.Value(0)).current;
+  const isScrolled = scrollProgress > 0.008;
 
   useEffect(() => {
-    const loop = Animated.loop(
+    const pulseLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, {
           toValue: 1,
           duration: 1100,
-          useNativeDriver: Platform.OS !== 'web',
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
         Animated.timing(pulseAnim, {
           toValue: 0.45,
           duration: 1100,
-          useNativeDriver: Platform.OS !== 'web',
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
       ])
     );
-    loop.start();
-    return () => loop.stop();
-  }, [pulseAnim]);
+
+    const auroraLoop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(auroraAnim, {
+          toValue: 1,
+          duration: 2400,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(auroraAnim, {
+          toValue: 0,
+          duration: 2400,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+      ])
+    );
+
+    pulseLoop.start();
+    auroraLoop.start();
+    return () => {
+      pulseLoop.stop();
+      auroraLoop.stop();
+    };
+  }, [auroraAnim, pulseAnim]);
 
   const handleLinkPress = (id: SectionId) => {
     setMenuOpen(false);
     onNavigate(id);
   };
 
+  const auroraTranslateX = auroraAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-140, 140],
+  });
+
   return (
     <View
       style={[
         styles.wrapper,
-        SHADOWS.navbar,
+        isScrolled ? SHADOWS.navbar : undefined,
         {
           backgroundColor: colors.navbarBg,
-          borderBottomColor: colors.borderLight,
+          borderBottomColor: isScrolled ? colors.borderLight : 'transparent',
         },
         Platform.OS === 'web'
           ? ({
-              backdropFilter: 'blur(14px)',
-              WebkitBackdropFilter: 'blur(14px)',
+              backdropFilter: 'blur(18px) saturate(1.6)',
+              WebkitBackdropFilter: 'blur(18px) saturate(1.6)',
             } as unknown as ViewStyle)
           : undefined,
       ]}
@@ -91,9 +124,11 @@ export function Navbar({
       </View>
 
       <View style={styles.inner}>
-        {/* Brand Identity with Profile Picture */}
+        {/* Brand Identity with Avatar + Glowing Dot */}
         <Pressable
           onPress={onScrollTop}
+          accessibilityRole="button"
+          accessibilityLabel="_IDK Home"
           style={[
             styles.brandButton,
             Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : undefined,
@@ -114,6 +149,7 @@ export function Navbar({
             <View style={styles.brandTitleRow}>
               <Text style={[styles.brandName, { color: colors.textPrimary }]}>
                 {PROFILE.handle}
+                <Text style={{ color: colors.blueSky }}>.</Text>
               </Text>
               <Animated.View
                 style={[
@@ -138,13 +174,13 @@ export function Navbar({
                   <Pressable
                     key={item.id}
                     onPress={() => handleLinkPress(item.id)}
+                    accessibilityRole="button"
                     style={[
                       styles.navLink,
-                      isActive ? { backgroundColor: colors.blueSoftBg } : undefined,
                       Platform.OS === 'web'
                         ? ({
                             cursor: 'pointer',
-                            transitionProperty: 'background-color, color',
+                            transitionProperty: 'color',
                             transitionDuration: '160ms',
                           } as unknown as ViewStyle)
                         : undefined,
@@ -153,12 +189,22 @@ export function Navbar({
                     <Text
                       style={[
                         styles.navLinkText,
-                        { color: isActive ? colors.bluePrimary : colors.textSecondary },
+                        { color: isActive ? colors.blueSky : colors.textSecondary },
                         isActive ? styles.navLinkTextActive : undefined,
                       ]}
                     >
                       {item.label}
                     </Text>
+                    <View
+                      style={[
+                        styles.navUnderline,
+                        {
+                          backgroundColor: colors.bluePrimary,
+                          opacity: isActive ? 1 : 0,
+                          transform: [{ scaleX: isActive ? 1 : 0.2 }],
+                        },
+                      ]}
+                    />
                   </Pressable>
                 );
               })}
@@ -167,6 +213,7 @@ export function Navbar({
             <View style={styles.ctaCluster}>
               <Pressable
                 onPress={toggleTheme}
+                accessibilityRole="button"
                 accessibilityLabel={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
                 style={[
                   styles.themeButton,
@@ -205,6 +252,7 @@ export function Navbar({
           <View style={styles.mobileRight}>
             <Pressable
               onPress={toggleTheme}
+              accessibilityRole="button"
               accessibilityLabel={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
               style={[
                 styles.themeIconOnly,
@@ -230,6 +278,7 @@ export function Navbar({
 
             <Pressable
               onPress={() => setMenuOpen((prev) => !prev)}
+              accessibilityRole="button"
               style={[
                 styles.menuToggle,
                 {
@@ -249,6 +298,21 @@ export function Navbar({
           </View>
         )}
       </View>
+
+      {/* Signature Aurora Light Bar when Scrolled (from Sir_portfolio) */}
+      {isScrolled ? (
+        <View style={styles.auroraTrack} pointerEvents="none">
+          <Animated.View
+            style={[
+              styles.auroraBeam,
+              {
+                backgroundColor: colors.blueSky,
+                transform: [{ translateX: auroraTranslateX }],
+              },
+            ]}
+          />
+        </View>
+      ) : null}
 
       {/* Mobile Dropdown Drawer */}
       {isCompact && menuOpen ? (
@@ -299,6 +363,8 @@ const styles = StyleSheet.create({
   wrapper: {
     borderBottomWidth: 1,
     zIndex: 50,
+    position: 'relative',
+    overflow: 'visible',
   },
   progressTrack: {
     height: 3,
@@ -306,6 +372,21 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
+  },
+  auroraTrack: {
+    position: 'absolute',
+    bottom: -1,
+    left: 0,
+    right: 0,
+    height: 2,
+    overflow: 'hidden',
+    alignItems: 'center',
+  },
+  auroraBeam: {
+    width: '48%',
+    height: 2,
+    opacity: 0.75,
+    borderRadius: 2,
   },
   inner: {
     width: '100%',
@@ -340,9 +421,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   brandName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '800',
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
   },
   onlineDot: {
     width: 8,
@@ -361,12 +442,13 @@ const styles = StyleSheet.create({
   linksRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
   },
   navLink: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    position: 'relative',
+    alignItems: 'center',
   },
   navLinkText: {
     fontSize: 14,
@@ -374,6 +456,14 @@ const styles = StyleSheet.create({
   },
   navLinkTextActive: {
     fontWeight: '700',
+  },
+  navUnderline: {
+    position: 'absolute',
+    bottom: 2,
+    left: 10,
+    right: 10,
+    height: 2,
+    borderRadius: 2,
   },
   ctaCluster: {
     flexDirection: 'row',

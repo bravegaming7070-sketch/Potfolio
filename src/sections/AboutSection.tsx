@@ -1,18 +1,22 @@
 import React from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { PROFILE } from '../data/portfolioData';
-import { SHADOWS, SPACING } from '../theme/theme';
+import { PROFILE, SectionId } from '../data/portfolioData';
+import { SPACING } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
+import { ActionButton } from '../components/ActionButton';
 import { HoverCard } from '../components/HoverCard';
 import { RevealOnScroll } from '../components/RevealOnScroll';
 import { SectionHeader } from '../components/SectionHeader';
 
-const ABOUT_FACTS: {
+interface AboutSectionProps {
+  onNavigate: (id: SectionId) => void;
+}
+
+const QUICK_FACTS: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   value: string;
-  highlight?: boolean;
 }[] = [
   {
     icon: 'person-outline',
@@ -27,28 +31,21 @@ const ABOUT_FACTS: {
   {
     icon: 'time-outline',
     label: 'EU / NA Schedule',
-    value: 'Adjusted & Always Available',
-    highlight: true,
+    value: 'Adjusted Schedule — Always ready when needed',
   },
   {
     icon: 'cube-outline',
     label: 'Experience',
-    value: `${PROFILE.minecraftYears} MC • ${PROFILE.managementYears} Mgmt`,
+    value: `${PROFILE.minecraftYears} in Minecraft • ${PROFILE.managementYears} in Community Management`,
   },
   {
     icon: 'shield-checkmark-outline',
     label: 'Reputation',
-    value: `${PROFILE.vouchesCount}+ Vouches • ${PROFILE.devouchesCount} De-vouches`,
-    highlight: true,
-  },
-  {
-    icon: 'ribbon-outline',
-    label: 'Verified On',
-    value: PROFILE.vouchPlatforms,
+    value: `${PROFILE.vouchesCount}+ Vouches • ${PROFILE.devouchesCount} De-vouches (${PROFILE.vouchPlatforms})`,
   },
 ];
 
-export function AboutSection() {
+export function AboutSection({ onNavigate }: AboutSectionProps) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const isWide = width >= 900;
@@ -68,76 +65,30 @@ export function AboutSection() {
     >
       <View style={styles.container}>
         <SectionHeader
-          eyebrow="About Me"
-          title="Who I Am & Why Owners Trust Me"
+          eyebrow="About"
+          title="About Me"
           subtitle="Proven reputation, flexible EU/NA availability, and 3 years inside the Minecraft community."
         />
 
         <View style={[styles.grid, isWide ? styles.gridRow : styles.gridCol]}>
-          {/* Concise Bio Card */}
+          {/* Left Column: Narrative Bio + Action Buttons (from Sir_portfolio About) */}
           <RevealOnScroll
             variant="slide-left"
-            delay={50}
-            style={isWide ? styles.bioCol : styles.fullWidth}
+            delay={40}
+            style={isWide ? styles.textColumn : styles.fullWidth}
           >
-            <View
-              style={[
-                styles.bioCard,
-                SHADOWS.card,
-                {
-                  backgroundColor: colors.cardBg,
-                  borderColor: colors.borderLight,
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.bioTopTag,
-                  {
-                    backgroundColor: colors.surfaceSoft,
-                    borderColor: colors.borderMedium,
-                  },
-                ]}
-              >
-                <Ionicons name="sparkles" size={14} color={colors.bluePrimary} />
-                <Text style={[styles.bioTopTagText, { color: colors.bluePrimary }]}>
-                  Community Management Specialist
-                </Text>
-              </View>
-
-              <Text style={[styles.bioParagraph, { color: colors.textSecondary }]}>
-                Hello! I am{' '}
-                <Text
-                  style={[
-                    styles.badgeHighlight,
-                    { color: colors.blueSoftText, backgroundColor: colors.blueSoftBg },
-                  ]}
-                >
-                  {' '}
-                  {PROFILE.handle}{' '}
-                </Text>
-                , a <Text style={{ fontWeight: '700', color: colors.textPrimary }}>16-year-old</Text> from{' '}
-                <Text style={{ fontWeight: '700', color: colors.textPrimary }}>Pakistan</Text> (
-                <Text
-                  style={[
-                    styles.badgeHighlight,
-                    { color: colors.blueSoftText, backgroundColor: colors.blueSoftBg },
-                  ]}
-                >
-                  {' '}
-                  GMT +5{' '}
-                </Text>
-                ), specializing in{' '}
-                <Text style={{ fontWeight: '700', color: colors.bluePrimary }}>
-                  Community Management
-                </Text>
-                .
+            <View style={styles.paragraphs}>
+              <Text style={[styles.leadParagraph, { color: colors.textPrimary }]}>
+                Hello! I am <Text style={{ color: colors.blueSky }}>{PROFILE.handle}</Text>, a{' '}
+                16-year-old from {PROFILE.country} ({PROFILE.timezone}) specializing in Community
+                Management.
               </Text>
 
-              <Text style={[styles.bioParagraph, { color: colors.textSecondary }]}>
+              <Text style={[styles.paragraph, { color: colors.textSecondary }]}>
+                I have{' '}
                 <Text
                   style={[
-                    styles.badgeHighlight,
+                    styles.inlineHighlight,
                     { color: colors.blueSoftText, backgroundColor: colors.blueSoftBg },
                   ]}
                 >
@@ -147,31 +98,27 @@ export function AboutSection() {
                 and{' '}
                 <Text
                   style={[
-                    styles.badgeHighlight,
+                    styles.inlineHighlight,
                     { color: colors.blueSoftText, backgroundColor: colors.blueSoftBg },
                   ]}
                 >
                   {' '}
-                  1 year in Community Management{' '}
+                  2 years in Community Management{' '}
                 </Text>
                 , backed by{' '}
                 <Text
                   style={[
-                    styles.badgeHighlight,
+                    styles.inlineHighlight,
                     { color: colors.emeraldText, backgroundColor: colors.emeraldBg },
                   ]}
                 >
                   {' '}
                   55+ vouches{' '}
                 </Text>{' '}
-                on{' '}
-                <Text style={{ fontWeight: '700', color: colors.bluePrimary }}>
-                  OwnersUnited &amp; OwnersAlliance
-                </Text>{' '}
-                with{' '}
+                on {PROFILE.vouchPlatforms} with{' '}
                 <Text
                   style={[
-                    styles.badgeHighlight,
+                    styles.inlineHighlight,
                     { color: colors.emeraldText, backgroundColor: colors.emeraldBg },
                   ]}
                 >
@@ -186,7 +133,7 @@ export function AboutSection() {
                 style={[
                   styles.calloutBox,
                   {
-                    backgroundColor: colors.surfaceSoft,
+                    backgroundColor: colors.cardBg,
                     borderColor: colors.borderMedium,
                     borderLeftColor: colors.bluePrimary,
                   },
@@ -207,54 +154,67 @@ export function AboutSection() {
                 </Text>
               </View>
             </View>
+
+            <View style={styles.buttonRow}>
+              <ActionButton
+                label="Let's Talk"
+                iconName="chatbubble-ellipses-outline"
+                variant="primary"
+                onPress={() => onNavigate('contact')}
+              />
+              <ActionButton
+                label="View Experience"
+                iconName="briefcase-outline"
+                variant="secondary"
+                onPress={() => onNavigate('experience')}
+              />
+            </View>
           </RevealOnScroll>
 
-          {/* Highlight Facts Grid */}
-          <View style={isWide ? styles.factsCol : styles.fullWidth}>
-            <View style={styles.factsGrid}>
-              {ABOUT_FACTS.map((fact, index) => (
-                <RevealOnScroll
-                  key={fact.label}
-                  variant="fade-up"
-                  delay={80 + index * 65}
-                  style={isMobile ? styles.factWrapperFull : styles.factWrapperHalf}
-                >
-                  <HoverCard
+          {/* Right Column: QuickFacts Card (from Sir_portfolio) */}
+          <RevealOnScroll
+            variant="slide-right"
+            delay={140}
+            style={isWide ? styles.factsColumn : styles.fullWidth}
+          >
+            <HoverCard
+              style={[
+                styles.quickFactsCard,
+                {
+                  backgroundColor: colors.cardBg,
+                  borderColor: colors.borderLight,
+                },
+              ]}
+            >
+              <Text style={[styles.quickFactsTitle, { color: colors.textPrimary }]}>
+                Quick Facts
+              </Text>
+              <View style={styles.factsList}>
+                {QUICK_FACTS.map((fact, idx) => (
+                  <View
+                    key={fact.label}
                     style={[
-                      styles.factCard,
-                      {
-                        backgroundColor: fact.highlight ? colors.surfaceTint : colors.cardBg,
-                        borderColor: fact.highlight ? colors.borderMedium : colors.borderLight,
-                      },
+                      styles.factRow,
+                      idx > 0
+                        ? { borderTopWidth: 1, borderTopColor: colors.borderLight }
+                        : styles.factRowFirst,
+                      idx === QUICK_FACTS.length - 1 ? styles.factRowLast : undefined,
                     ]}
                   >
-                    <View
-                      style={[
-                        styles.factIconBox,
-                        {
-                          backgroundColor: fact.highlight
-                            ? colors.bluePrimary
-                            : colors.blueSoftBg,
-                        },
-                      ]}
-                    >
-                      <Ionicons
-                        name={fact.icon}
-                        size={19}
-                        color={fact.highlight ? colors.white : colors.bluePrimary}
-                      />
+                    <View style={styles.factDt}>
+                      <Ionicons name={fact.icon} size={17} color={colors.bluePrimary} />
+                      <Text style={[styles.factLabel, { color: colors.textMuted }]}>
+                        {fact.label}
+                      </Text>
                     </View>
-                    <Text style={[styles.factLabel, { color: colors.textMuted }]}>
-                      {fact.label}
-                    </Text>
-                    <Text style={[styles.factValue, { color: colors.textPrimary }]}>
+                    <Text style={[styles.factDd, { color: colors.textPrimary }]}>
                       {fact.value}
                     </Text>
-                  </HoverCard>
-                </RevealOnScroll>
-              ))}
-            </View>
-          </View>
+                  </View>
+                ))}
+              </View>
+            </HoverCard>
+          </RevealOnScroll>
         </View>
       </View>
     </View>
@@ -271,60 +231,45 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   grid: {
-    gap: 24,
+    gap: 28,
   },
   gridRow: {
     flexDirection: 'row',
-    alignItems: 'stretch',
+    alignItems: 'flex-start',
   },
   gridCol: {
     flexDirection: 'column',
   },
-  bioCol: {
+  textColumn: {
     flex: 1.05,
   },
-  factsCol: {
-    flex: 1,
+  factsColumn: {
+    flex: 0.95,
   },
   fullWidth: {
     width: '100%',
   },
-  bioCard: {
-    borderRadius: 20,
-    borderWidth: 1.5,
-    padding: 24,
-    height: '100%',
-    justifyContent: 'space-between',
+  paragraphs: {
+    gap: 16,
+    marginBottom: 24,
   },
-  bioTopTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 7,
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-    borderRadius: 8,
-    borderWidth: 1,
-    marginBottom: 16,
-  },
-  bioTopTagText: {
-    fontSize: 12,
+  leadParagraph: {
+    fontSize: 19,
+    lineHeight: 30,
     fontWeight: '700',
   },
-  bioParagraph: {
-    fontSize: 15.5,
-    lineHeight: 26,
-    marginBottom: 14,
+  paragraph: {
+    fontSize: 16,
+    lineHeight: 27,
   },
-  badgeHighlight: {
+  inlineHighlight: {
     fontWeight: '800',
   },
   calloutBox: {
-    marginTop: 4,
     borderRadius: 14,
     borderWidth: 1,
     borderLeftWidth: 4,
-    padding: 15,
+    padding: 16,
   },
   calloutHeader: {
     flexDirection: 'row',
@@ -341,42 +286,48 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
   },
-  factsGrid: {
+  buttonRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 13,
+    gap: 12,
   },
-  factWrapperHalf: {
-    flexBasis: '47%',
-    flexGrow: 1,
-  },
-  factWrapperFull: {
-    width: '100%',
-  },
-  factCard: {
+  quickFactsCard: {
     borderRadius: 16,
     borderWidth: 1.5,
-    padding: 16,
-    minHeight: 120,
+    padding: 24,
   },
-  factIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+  quickFactsTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    marginBottom: 16,
+    letterSpacing: -0.2,
+  },
+  factsList: {},
+  factRow: {
+    paddingVertical: 14,
+  },
+  factRowFirst: {
+    paddingTop: 0,
+  },
+  factRowLast: {
+    paddingBottom: 0,
+  },
+  factDt: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 10,
+    gap: 8,
+    marginBottom: 4,
   },
   factLabel: {
     fontSize: 11.5,
     fontWeight: '700',
     textTransform: 'uppercase',
-    letterSpacing: 0.7,
-    marginBottom: 4,
+    letterSpacing: 0.9,
   },
-  factValue: {
+  factDd: {
+    paddingLeft: 25,
     fontSize: 14.5,
-    fontWeight: '800',
-    lineHeight: 20,
+    fontWeight: '600',
+    lineHeight: 21,
   },
 });

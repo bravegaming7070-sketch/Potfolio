@@ -13,6 +13,17 @@ interface ServicesSectionProps {
   onNavigate: (id: SectionId) => void;
 }
 
+const CORE_SPECIALTIES = [
+  'Daily / Weekly Keyalls',
+  'Giveaway Operations',
+  'Community Events',
+  'Active Chat Culture',
+  'Staff Management',
+  'Plugin Configuration',
+  'Discord Moderation',
+  'EU / NA Coverage',
+];
+
 export function ServicesSection({ onNavigate }: ServicesSectionProps) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -27,7 +38,7 @@ export function ServicesSection({ onNavigate }: ServicesSectionProps) {
       style={[
         styles.section,
         {
-          backgroundColor: colors.canvas,
+          backgroundColor: colors.surfaceSoft,
           borderBottomColor: colors.borderLight,
           paddingVertical: isMobile ? SPACING.sectionVerticalMobile : SPACING.sectionVerticalDesktop,
           paddingHorizontal: isMobile ? SPACING.horizontalMobile : SPACING.horizontalDesktop,
@@ -36,7 +47,7 @@ export function ServicesSection({ onNavigate }: ServicesSectionProps) {
     >
       <View style={styles.container}>
         <SectionHeader
-          eyebrow="Services"
+          eyebrow="What I Offer"
           title="What do I offer as Community Manager?"
           subtitle="Focused daily operations, retention events, and basic server configuration."
         />
@@ -96,8 +107,41 @@ export function ServicesSection({ onNavigate }: ServicesSectionProps) {
           ))}
         </View>
 
+        {/* Core Specialties Chip Group (inspired by Sir_portfolio TechStack) */}
+        <RevealOnScroll variant="fade-up" delay={120}>
+          <View
+            style={[
+              styles.specialtiesBox,
+              {
+                backgroundColor: colors.cardBg,
+                borderColor: colors.borderLight,
+              },
+            ]}
+          >
+            <Text style={[styles.specialtiesTitle, { color: colors.textPrimary }]}>
+              Core Specialties &amp; Tools
+            </Text>
+            <View style={styles.chipRow}>
+              {CORE_SPECIALTIES.map((tag) => (
+                <View
+                  key={tag}
+                  style={[
+                    styles.specChip,
+                    {
+                      backgroundColor: colors.surfaceSoft,
+                      borderColor: colors.borderMedium,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.specChipText, { color: colors.blueSoftText }]}>{tag}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        </RevealOnScroll>
+
         {/* "And much more..." Highlight Strip */}
-        <RevealOnScroll variant="zoom-in" delay={140}>
+        <RevealOnScroll variant="zoom-in" delay={150}>
           <View
             style={[
               styles.moreBanner,
@@ -140,13 +184,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 16,
-    marginBottom: 24,
+    marginBottom: 20,
   },
   serviceCard: {
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1.5,
     padding: 20,
-    minHeight: 168,
+    minHeight: 164,
   },
   cardTopRow: {
     flexDirection: 'row',
@@ -181,6 +225,32 @@ const styles = StyleSheet.create({
   cardDescription: {
     fontSize: 14,
     lineHeight: 21,
+  },
+  specialtiesBox: {
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 20,
+    marginBottom: 20,
+  },
+  specialtiesTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    marginBottom: 12,
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 9,
+  },
+  specChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  specChipText: {
+    fontSize: 12.5,
+    fontWeight: '700',
   },
   moreBanner: {
     borderRadius: 18,

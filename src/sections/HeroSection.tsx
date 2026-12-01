@@ -5,109 +5,147 @@ import {
   Image,
   ImageStyle,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   View,
+  ViewStyle,
   useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AVATAR_SOURCE, PROFILE, SectionId } from '../data/portfolioData';
 import { SHADOWS, SPACING } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
+import { useTypewriter } from '../hooks/useTypewriter';
+import { openSafeExternalUrl } from '../utils/safeLinks';
 import { ActionButton } from '../components/ActionButton';
 import { RevealOnScroll } from '../components/RevealOnScroll';
 
 interface HeroSectionProps {
   onNavigate: (id: SectionId) => void;
+  onScrollToSnapshot: () => void;
 }
 
-const QUICK_HIGHLIGHTS: {
-  icon: keyof typeof Ionicons.glyphMap;
-  label: string;
-  value: string;
-}[] = [
-  {
-    icon: 'globe-outline',
-    label: 'Timezone & Coverage',
-    value: `${PROFILE.timezone} • ${PROFILE.timezoneNote}`,
-  },
-  {
-    icon: 'shield-checkmark-outline',
-    label: 'Reputation',
-    value: `${PROFILE.vouchesCount}+ Vouches (${PROFILE.devouchesCount} De-vouches)`,
-  },
-  {
-    icon: 'wallet-outline',
-    label: 'Pricing & Payment',
-    value: `${PROFILE.pricingRange} • ${PROFILE.paymentMethod}`,
-  },
-  {
-    icon: 'logo-discord',
-    label: 'Direct Discord',
-    value: PROFILE.discordUsername,
-  },
-];
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
-export function HeroSection({ onNavigate }: HeroSectionProps) {
-  const { colors } = useTheme();
+export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps) {
+  const { colors, isDark } = useTheme();
   const { width } = useWindowDimensions();
-  const isWide = width >= 920;
+  const isWide = width >= 900;
   const isMobile = width < 560;
 
-  const floatAnim = useRef(new Animated.Value(0)).current;
-  const haloAnim = useRef(new Animated.Value(0)).current;
+  const currentRole = useTypewriter(PROFILE.roles);
+
+  const chip1Float = useRef(new Animated.Value(0)).current;
+  const chip2Float = useRef(new Animated.Value(0)).current;
+  const cursorAnim = useRef(new Animated.Value(1)).current;
+  const cueBounce = useRef(new Animated.Value(0)).current;
+  const blob1Anim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    const floatLoop = Animated.loop(
+    const c1 = Animated.loop(
       Animated.sequence([
-        Animated.timing(floatAnim, {
+        Animated.timing(chip1Float, {
           toValue: 1,
           duration: 2800,
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: Platform.OS !== 'web',
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
-        Animated.timing(floatAnim, {
+        Animated.timing(chip1Float, {
           toValue: 0,
           duration: 2800,
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: Platform.OS !== 'web',
-        }),
-      ])
-    );
-    const haloLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(haloAnim, {
-          toValue: 1,
-          duration: 1800,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: Platform.OS !== 'web',
-        }),
-        Animated.timing(haloAnim, {
-          toValue: 0,
-          duration: 1800,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: Platform.OS !== 'web',
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
       ])
     );
 
-    floatLoop.start();
-    haloLoop.start();
+    const c2 = Animated.loop(
+      Animated.sequence([
+        Animated.timing(chip2Float, {
+          toValue: 0,
+          duration: 2800,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(chip2Float, {
+          toValue: 1,
+          duration: 2800,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+      ])
+    );
+
+    const cursorLoop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(cursorAnim, {
+          toValue: 0,
+          duration: 500,
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(cursorAnim, {
+          toValue: 1,
+          duration: 500,
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+      ])
+    );
+
+    const cueLoop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(cueBounce, {
+          toValue: 1,
+          duration: 950,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(cueBounce, {
+          toValue: 0,
+          duration: 950,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+      ])
+    );
+
+    const blobLoop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(blob1Anim, {
+          toValue: 1,
+          duration: 7000,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(blob1Anim, {
+          toValue: 0,
+          duration: 7000,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+      ])
+    );
+
+    c1.start();
+    c2.start();
+    cursorLoop.start();
+    cueLoop.start();
+    blobLoop.start();
+
     return () => {
-      floatLoop.stop();
-      haloLoop.stop();
+      c1.stop();
+      c2.stop();
+      cursorLoop.stop();
+      cueLoop.stop();
+      blobLoop.stop();
     };
-  }, [floatAnim, haloAnim]);
+  }, [blob1Anim, chip1Float, chip2Float, cueBounce, cursorAnim]);
 
-  const cardFloatY = floatAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, -7],
-  });
-
-  const haloScale = haloAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 1.07],
-  });
+  const chip1Y = chip1Float.interpolate({ inputRange: [0, 1], outputRange: [0, -8] });
+  const chip2Y = chip2Float.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] });
+  const cueY = cueBounce.interpolate({ inputRange: [0, 1], outputRange: [0, 6] });
+  const blobX = blob1Anim.interpolate({ inputRange: [0, 1], outputRange: [0, 36] });
+  const blobY = blob1Anim.interpolate({ inputRange: [0, 1], outputRange: [0, 24] });
 
   return (
     <View
@@ -120,9 +158,41 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
         },
       ]}
     >
-      {/* Subtle Blue Glow Accents */}
-      <View style={styles.glowTopRight} pointerEvents="none" />
-      <View style={styles.glowBottomLeft} pointerEvents="none" />
+      {/* HeroBackground: Subtle Grid + Drifting Glow Blobs (from Sir_portfolio) */}
+      {Platform.OS === 'web' ? (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.bgGrid,
+            {
+              backgroundImage: isDark
+                ? 'linear-gradient(to right, rgba(96, 165, 250, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(96, 165, 250, 0.06) 1px, transparent 1px)'
+                : 'linear-gradient(to right, rgba(29, 99, 237, 0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(29, 99, 237, 0.055) 1px, transparent 1px)',
+              backgroundSize: '48px 48px',
+            } as unknown as ViewStyle,
+          ]}
+        />
+      ) : null}
+
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.glowTopLeft,
+          {
+            backgroundColor: isDark ? 'rgba(37, 99, 235, 0.16)' : 'rgba(29, 99, 237, 0.09)',
+            transform: [{ translateX: blobX }, { translateY: blobY }],
+          },
+        ]}
+      />
+      <View
+        pointerEvents="none"
+        style={[
+          styles.glowBottomRight,
+          {
+            backgroundColor: isDark ? 'rgba(56, 189, 248, 0.12)' : 'rgba(14, 165, 233, 0.09)',
+          },
+        ]}
+      />
 
       <View
         style={[
@@ -130,201 +200,256 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           { paddingHorizontal: isMobile ? SPACING.horizontalMobile : SPACING.horizontalDesktop },
         ]}
       >
-        {/* Top Featured Profile Avatar Banner */}
-        <RevealOnScroll immediate variant="fade-up" delay={20}>
-          <View
-            style={[
-              styles.topProfileBar,
-              SHADOWS.card,
-              {
-                backgroundColor: colors.cardBg,
-                borderColor: colors.borderMedium,
-              },
-            ]}
-          >
-            <View style={styles.topAvatarCluster}>
-              <Animated.View
-                style={[
-                  styles.topAvatarRing,
-                  {
-                    borderColor: colors.bluePrimary,
-                    backgroundColor: colors.blueSoftBg,
-                    transform: [{ scale: haloScale }],
-                  },
-                ]}
-              >
-                <Image
-                  source={AVATAR_SOURCE}
-                  accessibilityLabel="_IDK Minecraft pixel character avatar"
-                  style={[
-                    styles.topAvatarImg,
-                    Platform.OS === 'web'
-                      ? ({ imageRendering: 'pixelated' } as unknown as ImageStyle)
-                      : undefined,
-                  ]}
-                />
-              </Animated.View>
-              <View
-                style={[
-                  styles.liveStatusDot,
-                  { backgroundColor: colors.emeraldDot, borderColor: colors.cardBg },
-                ]}
-              />
-            </View>
-
-            <View style={styles.topProfileMeta}>
-              <View style={styles.topNameRow}>
-                <Text style={[styles.topHandle, { color: colors.textPrimary }]}>
-                  {PROFILE.handle}
-                </Text>
-                <View
-                  style={[
-                    styles.verifiedPill,
-                    {
-                      backgroundColor: colors.blueSoftBg,
-                      borderColor: colors.borderMedium,
-                    },
-                  ]}
-                >
-                  <Ionicons name="shield-checkmark" size={13} color={colors.bluePrimary} />
-                  <Text style={[styles.verifiedPillText, { color: colors.bluePrimary }]}>
-                    55+ Vouches • 0 De-vouches
-                  </Text>
-                </View>
-              </View>
-              <Text style={[styles.topBioLine, { color: colors.textSecondary }]}>
-                Minecraft Community &amp; Executive Manager • {PROFILE.age} y/o • {PROFILE.country}{' '}
-                ({PROFILE.timezone})
-              </Text>
-            </View>
-
-            <View
-              style={[
-                styles.statusPill,
-                {
-                  backgroundColor: colors.emeraldBg,
-                  borderColor: colors.emeraldBorder,
-                },
-              ]}
-            >
-              <View style={[styles.statusDot, { backgroundColor: colors.emeraldDot }]} />
-              <Text style={[styles.statusText, { color: colors.emeraldText }]}>
-                Available • {PROFILE.timezoneNote}
-              </Text>
-            </View>
-          </View>
-        </RevealOnScroll>
-
-        {/* Main Hero Columns */}
-        <View style={[styles.heroGrid, isWide ? styles.rowWide : styles.colNarrow]}>
-          {/* Left Column: Concise Headline & CTAs */}
+        <View style={[styles.heroGrid, isWide ? styles.rowWide : styles.colReverse]}>
+          {/* Left Column: Eyebrow, Giant Handle, Typewriter, Tagline, Actions & Socials */}
           <View style={isWide ? styles.leftCol : styles.fullCol}>
-            <RevealOnScroll immediate variant="fade-up" delay={100}>
+            <RevealOnScroll immediate variant="fade-up" delay={40}>
+              <Text style={[styles.eyebrow, { color: colors.blueSky }]}>Hello, I am</Text>
+            </RevealOnScroll>
+
+            <RevealOnScroll immediate variant="fade-up" delay={110}>
               <Text
                 style={[
-                  styles.heroTitle,
+                  styles.heroHandle,
                   { color: colors.textPrimary },
-                  isMobile ? styles.heroTitleMobile : undefined,
+                  isMobile ? styles.heroHandleMobile : undefined,
                 ]}
               >
-                Building Active,{' '}
-                <Text style={{ color: colors.bluePrimary }}>Well-Managed</Text> &amp;{' '}
-                <Text style={{ color: colors.blueSky }}>Thriving</Text> Minecraft Communities.
+                _IDK<Text style={{ color: colors.bluePrimary }}>.</Text>
               </Text>
             </RevealOnScroll>
 
-            <RevealOnScroll immediate variant="fade-up" delay={170}>
-              <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
-                <Text style={{ fontWeight: '700', color: colors.textPrimary }}>3 years</Text> in
-                Minecraft and{' '}
-                <Text style={{ fontWeight: '700', color: colors.textPrimary }}>1 year</Text> in
-                Community Management across{' '}
-                <Text style={{ fontWeight: '700', color: colors.bluePrimary }}>16+ servers</Text>{' '}
-                — maintaining an adjusted GMT +5 schedule for EU &amp; NA teams.
-              </Text>
+            {/* Live Typewriter Role Line (from Sir_portfolio) */}
+            <RevealOnScroll immediate variant="fade-up" delay={180}>
+              <View style={styles.typewriterRow}>
+                <Text style={[styles.typewriterText, { color: colors.blueBright }]}>
+                  {currentRole}
+                </Text>
+                <Animated.View
+                  style={[
+                    styles.cursor,
+                    { backgroundColor: colors.blueSky, opacity: cursorAnim },
+                  ]}
+                />
+              </View>
             </RevealOnScroll>
 
             <RevealOnScroll immediate variant="fade-up" delay={240}>
-              <View style={styles.ctaRow}>
-                <ActionButton
-                  label="Contact Me"
-                  iconName="paper-plane"
-                  variant="primary"
-                  onPress={() => onNavigate('contact')}
-                />
-                <ActionButton
-                  label="View My Experience"
-                  iconName="layers-outline"
-                  variant="secondary"
-                  onPress={() => onNavigate('experience')}
-                />
+              <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
+                <Text style={{ fontWeight: '700', color: colors.textPrimary }}>3 years</Text> in
+                Minecraft and{' '}
+                <Text style={{ fontWeight: '700', color: colors.textPrimary }}>2 years</Text> in
+                Community Management across{' '}
+                <Text style={{ fontWeight: '700', color: colors.bluePrimary }}>16+ servers</Text> —
+                keeping EU &amp; NA communities active on an adjusted GMT +5 schedule.
+              </Text>
+            </RevealOnScroll>
+
+            <RevealOnScroll immediate variant="fade-up" delay={300}>
+              <View style={styles.actionsBlock}>
+                <View style={styles.ctaRow}>
+                  <ActionButton
+                    label="View My Experience"
+                    iconName="arrow-forward"
+                    variant="primary"
+                    onPress={() => onNavigate('experience')}
+                  />
+                  <ActionButton
+                    label="Contact Me"
+                    iconName="mail-outline"
+                    variant="secondary"
+                    onPress={() => onNavigate('contact')}
+                  />
+                </View>
+
+                {/* Quick Social Icon Row (from Sir_portfolio Hero) */}
+                <View style={styles.socialsRow}>
+                  <Pressable
+                    onPress={() =>
+                      openSafeExternalUrl(`https://discord.com/users/${PROFILE.discordId}`)
+                    }
+                    accessibilityRole="button"
+                    accessibilityLabel="Discord Profile"
+                    style={[
+                      styles.socialCircle,
+                      {
+                        backgroundColor: colors.cardBg,
+                        borderColor: colors.borderMedium,
+                      },
+                      Platform.OS === 'web'
+                        ? ({ cursor: 'pointer' } as unknown as ViewStyle)
+                        : undefined,
+                    ]}
+                  >
+                    <Ionicons name="logo-discord" size={19} color={colors.bluePrimary} />
+                  </Pressable>
+                  <Pressable
+                    onPress={() => onNavigate('contact')}
+                    accessibilityRole="button"
+                    accessibilityLabel="Email _IDK"
+                    style={[
+                      styles.socialCircle,
+                      {
+                        backgroundColor: colors.cardBg,
+                        borderColor: colors.borderMedium,
+                      },
+                      Platform.OS === 'web'
+                        ? ({ cursor: 'pointer' } as unknown as ViewStyle)
+                        : undefined,
+                    ]}
+                  >
+                    <Ionicons name="mail" size={19} color={colors.bluePrimary} />
+                  </Pressable>
+                  <View
+                    style={[
+                      styles.rateTagPill,
+                      {
+                        backgroundColor: colors.blueSoftBg,
+                        borderColor: colors.borderMedium,
+                      },
+                    ]}
+                  >
+                    <Ionicons name="logo-bitcoin" size={14} color={colors.bluePrimary} />
+                    <Text style={[styles.rateTagText, { color: colors.blueSoftText }]}>
+                      {PROFILE.pricingRange} • {PROFILE.paymentMethod}
+                    </Text>
+                  </View>
+                </View>
               </View>
             </RevealOnScroll>
           </View>
 
-          {/* Right Column: Quick Profile Highlights Card */}
-          <View style={isWide ? styles.rightCol : styles.fullCol}>
+          {/* Right Column: HeroPortrait Frame + Offset Decorative Border + 2 Floating Chips */}
+          <View style={isWide ? styles.rightCol : styles.portraitMobileWrap}>
             <RevealOnScroll immediate variant="zoom-in" delay={140}>
-              <Animated.View
-                style={[
-                  styles.overviewCard,
-                  SHADOWS.cardHover,
-                  {
-                    backgroundColor: colors.cardBg,
-                    borderColor: colors.borderMedium,
-                    transform: [{ translateY: cardFloatY }],
-                  },
-                ]}
-              >
-                <View style={styles.overviewHeader}>
-                  <View style={[styles.badgeIcon, { backgroundColor: colors.blueSoftBg }]}>
-                    <Ionicons name="sparkles" size={18} color={colors.bluePrimary} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
-                      At a Glance
-                    </Text>
-                    <Text style={[styles.cardSubtitle, { color: colors.textMuted }]}>
-                      Scroll down for full Manager Snapshot stats
-                    </Text>
-                  </View>
+              <View style={[styles.portraitRoot, isWide ? styles.portraitRootDesktop : styles.portraitRootMobile]}>
+                {/* Offset decorative glowing frame behind portrait */}
+                {isWide ? (
+                  <View
+                    pointerEvents="none"
+                    style={[
+                      styles.portraitDeco,
+                      {
+                        borderColor: colors.bluePrimary,
+                        backgroundColor: colors.blueSoftBg,
+                      },
+                    ]}
+                  />
+                ) : null}
+
+                {/* Main Pixel Avatar Frame */}
+                <View
+                  style={[
+                    styles.portraitFrame,
+                    SHADOWS.cardHover,
+                    isWide ? styles.portraitFrameDesktop : styles.portraitFrameMobile,
+                    {
+                      borderColor: colors.borderMedium,
+                      backgroundColor: colors.cardBg,
+                    },
+                  ]}
+                >
+                  <Image
+                    source={AVATAR_SOURCE}
+                    accessibilityLabel="_IDK Minecraft pixel character portrait"
+                    style={[
+                      styles.portraitImage,
+                      Platform.OS === 'web'
+                        ? ({ imageRendering: 'pixelated' } as unknown as ImageStyle)
+                        : undefined,
+                    ]}
+                  />
                 </View>
 
-                <View style={styles.highlightList}>
-                  {QUICK_HIGHLIGHTS.map((item) => (
-                    <View
-                      key={item.label}
-                      style={[
-                        styles.highlightRow,
-                        {
-                          backgroundColor: colors.surfaceSoft,
-                          borderColor: colors.borderLight,
-                        },
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.highlightIconBox,
-                          { backgroundColor: colors.blueSoftBg },
-                        ]}
-                      >
-                        <Ionicons name={item.icon} size={17} color={colors.bluePrimary} />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[styles.highlightLabel, { color: colors.textMuted }]}>
-                          {item.label}
-                        </Text>
-                        <Text style={[styles.highlightValue, { color: colors.textPrimary }]}>
-                          {item.value}
-                        </Text>
-                      </View>
+                {/* Floating Glass Chip 1 (Bottom-Left on desktop) */}
+                {isWide ? (
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[
+                      styles.chip,
+                      styles.chip1,
+                      SHADOWS.card,
+                      {
+                        backgroundColor: colors.navbarBg,
+                        borderColor: colors.borderMedium,
+                        transform: [{ translateY: chip1Y }],
+                      },
+                      Platform.OS === 'web'
+                        ? ({
+                            backdropFilter: 'blur(12px)',
+                            WebkitBackdropFilter: 'blur(12px)',
+                          } as unknown as ViewStyle)
+                        : undefined,
+                    ]}
+                  >
+                    <View style={[styles.chipIconTile, { backgroundColor: colors.blueSoftBg }]}>
+                      <Ionicons name="shield-checkmark" size={18} color={colors.bluePrimary} />
                     </View>
-                  ))}
-                </View>
-              </Animated.View>
+                    <View>
+                      <Text style={[styles.chipPrimary, { color: colors.textPrimary }]}>
+                        55+ Vouches
+                      </Text>
+                      <Text style={[styles.chipSecondary, { color: colors.textMuted }]}>
+                        0 De-vouches • Verified
+                      </Text>
+                    </View>
+                  </Animated.View>
+                ) : null}
+
+                {/* Floating Glass Chip 2 (Top-Right on desktop) */}
+                {isWide ? (
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[
+                      styles.chip,
+                      styles.chip2,
+                      SHADOWS.card,
+                      {
+                        backgroundColor: colors.navbarBg,
+                        borderColor: colors.borderMedium,
+                        transform: [{ translateY: chip2Y }],
+                      },
+                      Platform.OS === 'web'
+                        ? ({
+                            backdropFilter: 'blur(12px)',
+                            WebkitBackdropFilter: 'blur(12px)',
+                          } as unknown as ViewStyle)
+                        : undefined,
+                    ]}
+                  >
+                    <View style={[styles.chipIconTile, { backgroundColor: colors.emeraldBg }]}>
+                      <Ionicons name="location" size={18} color={colors.emeraldText} />
+                    </View>
+                    <View>
+                      <Text style={[styles.chipPrimary, { color: colors.textPrimary }]}>
+                        Pakistan • GMT +5
+                      </Text>
+                      <Text style={[styles.chipSecondary, { color: colors.textMuted }]}>
+                        EU / NA Adjusted Hours
+                      </Text>
+                    </View>
+                  </Animated.View>
+                ) : null}
+              </View>
             </RevealOnScroll>
           </View>
         </View>
+
+        {/* Bottom ScrollCue (from Sir_portfolio) */}
+        <Pressable
+          onPress={onScrollToSnapshot}
+          accessibilityRole="button"
+          accessibilityLabel="Scroll to Manager Snapshot section"
+          style={[
+            styles.scrollCue,
+            Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : undefined,
+          ]}
+        >
+          <Text style={[styles.scrollCueLabel, { color: colors.textMuted }]}>Scroll</Text>
+          <Animated.View style={{ transform: [{ translateY: cueY }] }}>
+            <Ionicons name="arrow-down" size={16} color={colors.blueSky} />
+          </Animated.View>
+        </Pressable>
       </View>
     </View>
   );
@@ -334,222 +459,230 @@ const styles = StyleSheet.create({
   section: {
     borderBottomWidth: 1,
     overflow: 'hidden',
-    paddingTop: 36,
-    paddingBottom: 76,
+    paddingTop: 34,
+    paddingBottom: 38,
     justifyContent: 'center',
+    position: 'relative',
   },
   sectionDesktopMinHeight: {
     minHeight: 740,
   },
-  glowTopRight: {
+  bgGrid: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+  },
+  glowTopLeft: {
     position: 'absolute',
     top: -120,
-    right: -80,
-    width: 420,
-    height: 420,
-    borderRadius: 210,
-    backgroundColor: 'rgba(37, 99, 235, 0.09)',
+    left: -100,
+    width: 460,
+    height: 460,
+    borderRadius: 230,
   },
-  glowBottomLeft: {
+  glowBottomRight: {
     position: 'absolute',
     bottom: -140,
-    left: -100,
-    width: 360,
-    height: 360,
-    borderRadius: 180,
-    backgroundColor: 'rgba(14, 165, 233, 0.08)',
+    right: -100,
+    width: 440,
+    height: 440,
+    borderRadius: 220,
   },
   container: {
     width: '100%',
     maxWidth: SPACING.maxContentWidth + 64,
     alignSelf: 'center',
-    gap: 36,
-  },
-  topProfileBar: {
-    borderRadius: 20,
-    borderWidth: 1.5,
-    paddingVertical: 14,
-    paddingHorizontal: 18,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 16,
-  },
-  topAvatarCluster: {
-    position: 'relative',
-  },
-  topAvatarRing: {
-    width: 74,
-    height: 74,
-    borderRadius: 18,
-    borderWidth: 2.5,
-    padding: 3,
-    overflow: 'hidden',
-  },
-  topAvatarImg: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 13,
-  },
-  liveStatusDot: {
-    position: 'absolute',
-    right: -3,
-    bottom: -3,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 3,
-  },
-  topProfileMeta: {
-    flex: 1,
-    minWidth: 210,
-    gap: 4,
-  },
-  topNameRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 10,
-  },
-  topHandle: {
-    fontSize: 22,
-    fontWeight: '900',
-    letterSpacing: -0.4,
-  },
-  verifiedPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  verifiedPillText: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  topBioLine: {
-    fontSize: 14,
-    fontWeight: '600',
-    lineHeight: 20,
-  },
-  statusPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    paddingHorizontal: 13,
-    paddingVertical: 7,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  statusText: {
-    fontSize: 12.5,
-    fontWeight: '700',
+    gap: 28,
   },
   heroGrid: {
     gap: 36,
+    alignItems: 'center',
   },
   rowWide: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
   },
-  colNarrow: {
-    flexDirection: 'column',
+  colReverse: {
+    flexDirection: 'column-reverse',
   },
   leftCol: {
-    flex: 1.08,
+    flex: 1.12,
     paddingRight: 16,
-  },
-  rightCol: {
-    flex: 0.95,
   },
   fullCol: {
     width: '100%',
+    alignItems: 'flex-start',
   },
-  heroTitle: {
-    fontSize: 42,
+  rightCol: {
+    flex: 0.9,
+    alignItems: 'center',
+  },
+  portraitMobileWrap: {
+    width: '100%',
+    alignItems: 'center',
+  },
+  eyebrow: {
+    fontSize: 15,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    marginBottom: 8,
+  },
+  heroHandle: {
+    fontSize: 64,
+    fontWeight: '900',
+    letterSpacing: -2,
+    lineHeight: 72,
+    marginBottom: 10,
+  },
+  heroHandleMobile: {
+    fontSize: 48,
+    lineHeight: 54,
+  },
+  typewriterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 36,
+    marginBottom: 18,
+  },
+  typewriterText: {
+    fontSize: 23,
     fontWeight: '800',
-    lineHeight: 50,
-    letterSpacing: -1,
-    marginBottom: 16,
+    letterSpacing: -0.3,
   },
-  heroTitleMobile: {
-    fontSize: 31,
-    lineHeight: 38,
+  cursor: {
+    width: 3,
+    height: 24,
+    marginLeft: 5,
+    borderRadius: 2,
   },
   heroSubtitle: {
     fontSize: 16.5,
     lineHeight: 26,
-    marginBottom: 26,
-    maxWidth: 550,
+    marginBottom: 28,
+    maxWidth: 540,
+  },
+  actionsBlock: {
+    gap: 18,
   },
   ctaRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 14,
   },
-  overviewCard: {
-    borderRadius: 22,
-    borderWidth: 1.5,
-    padding: 22,
-  },
-  overviewHeader: {
+  socialsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 16,
+    gap: 10,
   },
-  badgeIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+  socialCircle: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardTitle: {
-    fontSize: 17,
-    fontWeight: '800',
-  },
-  cardSubtitle: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-  highlightList: {
-    gap: 10,
-  },
-  highlightRow: {
+  rateTagPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 11,
+    gap: 6,
     paddingHorizontal: 13,
-    borderRadius: 13,
+    paddingVertical: 9,
+    borderRadius: 999,
     borderWidth: 1,
   },
-  highlightIconBox: {
+  rateTagText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  portraitRoot: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  portraitRootDesktop: {
+    width: 340,
+    height: 360,
+  },
+  portraitRootMobile: {
+    width: 190,
+    height: 190,
+  },
+  portraitDeco: {
+    position: 'absolute',
+    top: 14,
+    left: 14,
+    right: -14,
+    bottom: -14,
+    borderRadius: 26,
+    borderWidth: 1.5,
+    opacity: 0.65,
+  },
+  portraitFrame: {
+    overflow: 'hidden',
+    borderWidth: 2,
+    width: '100%',
+    height: '100%',
+  },
+  portraitFrameDesktop: {
+    borderRadius: 26,
+  },
+  portraitFrameMobile: {
+    borderRadius: 95,
+  },
+  portraitImage: {
+    width: '100%',
+    height: '100%',
+  },
+  chip: {
+    position: 'absolute',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  chip1: {
+    left: -34,
+    bottom: 24,
+  },
+  chip2: {
+    right: -28,
+    top: 22,
+  },
+  chipIconTile: {
     width: 34,
     height: 34,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  highlightLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
-  highlightValue: {
+  chipPrimary: {
     fontSize: 13.5,
+    fontWeight: '800',
+  },
+  chipSecondary: {
+    fontSize: 11.5,
+    fontWeight: '600',
+  },
+  scrollCue: {
+    alignSelf: 'center',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+  },
+  scrollCueLabel: {
+    fontSize: 11.5,
     fontWeight: '700',
-    marginTop: 2,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
   },
 });

@@ -19,11 +19,13 @@ import { ScrollProvider, useScrollNotifier } from './src/context/ScrollContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { ToastProvider } from './src/context/ToastContext';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
+import { Preloader } from './src/components/Preloader';
 import { Navbar } from './src/components/Navbar';
 import { Footer } from './src/components/Footer';
 import { HeroSection } from './src/sections/HeroSection';
 import { SnapshotSection } from './src/sections/SnapshotSection';
 import { AboutSection } from './src/sections/AboutSection';
+import { SocialsSection } from './src/sections/SocialsSection';
 import { ServicesSection } from './src/sections/ServicesSection';
 import { ExperienceSection } from './src/sections/ExperienceSection';
 import { PaymentSection } from './src/sections/PaymentSection';
@@ -46,6 +48,7 @@ function PortfolioContent() {
   const { colors, isDark } = useTheme();
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
   const sectionPositions = useRef<Partial<Record<SectionId, number>>>({});
+  const snapshotYRef = useRef<number>(720);
   const [activeSection, setActiveSection] = useState<SectionId>('about');
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackTop, setShowBackTop] = useState(false);
@@ -57,7 +60,7 @@ function PortfolioContent() {
       document.title = '_IDK | Minecraft Community Manager Portfolio';
       upsertMetaTag(
         'description',
-        '_IDK — 16-year-old Minecraft Community & Executive Manager (GMT +5, EU/NA adjusted). 3 years in Minecraft, 1 year in Community Management, 55+ vouches with 0 de-vouches across 16+ servers.'
+        '_IDK — 16-year-old Minecraft Community & Executive Manager (GMT +5, EU/NA adjusted). 3 years in Minecraft, 2 years in Community Management, 55+ vouches with 0 de-vouches across 16+ servers.'
       );
       upsertMetaTag('theme-color', isDark ? '#060F22' : '#1D63ED');
     }
@@ -80,6 +83,13 @@ function PortfolioContent() {
       });
       setActiveSection(sectionId);
     }
+  }, []);
+
+  const handleScrollToSnapshot = useCallback(() => {
+    scrollViewRef.current?.scrollTo({
+      y: Math.max(0, snapshotYRef.current - 6),
+      animated: true,
+    });
   }, []);
 
   const handleScrollTop = useCallback(() => {
@@ -118,6 +128,7 @@ function PortfolioContent() {
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.canvas }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
+      <Preloader />
       <Navbar
         activeSection={activeSection}
         scrollProgress={scrollProgress}
@@ -132,13 +143,24 @@ function PortfolioContent() {
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={Platform.OS === 'web'}
       >
-        <HeroSection onNavigate={handleNavigate} />
+        <HeroSection
+          onNavigate={handleNavigate}
+          onScrollToSnapshot={handleScrollToSnapshot}
+        />
 
-        <SnapshotSection />
+        <View
+          onLayout={(e) => {
+            snapshotYRef.current = e.nativeEvent.layout.y;
+          }}
+        >
+          <SnapshotSection />
+        </View>
 
         <View onLayout={(e) => registerSection('about')(e.nativeEvent.layout.y)}>
-          <AboutSection />
+          <AboutSection onNavigate={handleNavigate} />
         </View>
+
+        <SocialsSection onNavigate={handleNavigate} />
 
         <View onLayout={(e) => registerSection('services')(e.nativeEvent.layout.y)}>
           <ServicesSection onNavigate={handleNavigate} />

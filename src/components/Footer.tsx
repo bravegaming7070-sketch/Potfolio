@@ -3,16 +3,19 @@ import {
   Image,
   ImageStyle,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   TextStyle,
   View,
+  ViewStyle,
   useWindowDimensions,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { AVATAR_SOURCE, NAV_ITEMS, PROFILE, SectionId } from '../data/portfolioData';
 import { SPACING } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
-import { ActionButton } from './ActionButton';
+import { openSafeExternalUrl } from '../utils/safeLinks';
 
 interface FooterProps {
   onNavigate: (id: SectionId) => void;
@@ -23,71 +26,60 @@ export function Footer({ onNavigate, onScrollTop }: FooterProps) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const isMobile = width < 640;
+  const currentYear = new Date().getFullYear();
 
   return (
     <View
       style={[
         styles.footer,
         {
-          backgroundColor: colors.canvas,
+          backgroundColor: colors.surfaceSoft,
           paddingHorizontal: isMobile ? SPACING.horizontalMobile : SPACING.horizontalDesktop,
         },
       ]}
     >
       <View style={styles.container}>
-        <View style={styles.topRow}>
-          <View style={styles.brandCol}>
-            <View style={styles.brandRow}>
-              <View style={[styles.avatarWrap, { borderColor: colors.bluePrimary }]}>
-                <Image
-                  source={AVATAR_SOURCE}
-                  style={[
-                    styles.avatarImg,
-                    Platform.OS === 'web'
-                      ? ({ imageRendering: 'pixelated' } as unknown as ImageStyle)
-                      : undefined,
-                  ]}
-                />
-              </View>
+        <View style={styles.topArea}>
+          {/* Brand (from Sir_portfolio Footer) */}
+          <Pressable
+            onPress={onScrollTop}
+            accessibilityRole="button"
+            style={[
+              styles.brand,
+              Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : undefined,
+            ]}
+          >
+            <View style={[styles.avatarWrap, { borderColor: colors.bluePrimary }]}>
+              <Image
+                source={AVATAR_SOURCE}
+                style={[
+                  styles.avatarImg,
+                  Platform.OS === 'web'
+                    ? ({ imageRendering: 'pixelated' } as unknown as ImageStyle)
+                    : undefined,
+                ]}
+              />
+            </View>
+            <View>
               <Text style={[styles.brandName, { color: colors.textPrimary }]}>
                 {PROFILE.handle}
+                <Text style={{ color: colors.blueSky }}>.</Text>
               </Text>
-              <View style={[styles.tzPill, { backgroundColor: colors.blueSoftBg }]}>
-                <Text style={[styles.tzText, { color: colors.bluePrimary }]}>
-                  {PROFILE.timezone}
-                </Text>
-              </View>
+              <Text style={[styles.brandHeadline, { color: colors.textSecondary }]}>
+                Minecraft Community &amp; Executive Manager
+              </Text>
             </View>
-            <Text style={[styles.tagline, { color: colors.textSecondary }]}>
-              Minecraft Community &amp; Executive Manager • 55+ Vouches • 0 De-vouches
-            </Text>
-          </View>
+          </Pressable>
 
-          <View style={styles.actionsCol}>
-            <ActionButton
-              label="Back to Top"
-              iconName="arrow-up"
-              variant="secondary"
-              compact
-              onPress={onScrollTop}
-            />
-          </View>
-        </View>
-
-        <View style={[styles.divider, { backgroundColor: colors.borderLight }]} />
-
-        <View style={styles.bottomRow}>
-          <Text style={[styles.copyText, { color: colors.textMuted }]}>
-            Discord: {PROFILE.discordUsername} • Email: {PROFILE.email}
-          </Text>
-          <View style={styles.miniNav}>
+          {/* Quick Links */}
+          <View style={styles.linksRow}>
             {NAV_ITEMS.map((item) => (
               <Text
                 key={item.id}
                 onPress={() => onNavigate(item.id)}
                 style={[
-                  styles.miniLink,
-                  { color: colors.bluePrimary },
+                  styles.navLink,
+                  { color: colors.textSecondary },
                   Platform.OS === 'web'
                     ? ({ cursor: 'pointer' } as unknown as TextStyle)
                     : undefined,
@@ -97,6 +89,52 @@ export function Footer({ onNavigate, onScrollTop }: FooterProps) {
               </Text>
             ))}
           </View>
+
+          {/* Social Icon Links */}
+          <View style={styles.socialsRow}>
+            <Pressable
+              onPress={() => openSafeExternalUrl(`https://discord.com/users/${PROFILE.discordId}`)}
+              accessibilityRole="button"
+              accessibilityLabel="Discord Profile"
+              style={[
+                styles.socialCircle,
+                {
+                  backgroundColor: colors.cardBg,
+                  borderColor: colors.borderMedium,
+                },
+                Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : undefined,
+              ]}
+            >
+              <Ionicons name="logo-discord" size={18} color={colors.bluePrimary} />
+            </Pressable>
+            <Pressable
+              onPress={() => onNavigate('contact')}
+              accessibilityRole="button"
+              accessibilityLabel="Contact via Email"
+              style={[
+                styles.socialCircle,
+                {
+                  backgroundColor: colors.cardBg,
+                  borderColor: colors.borderMedium,
+                },
+                Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : undefined,
+              ]}
+            >
+              <Ionicons name="mail" size={18} color={colors.bluePrimary} />
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={[styles.divider, { backgroundColor: colors.borderLight }]} />
+
+        <View style={styles.bottomRow}>
+          <Text style={[styles.copyright, { color: colors.textMuted }]}>
+            © {currentYear} {PROFILE.handle}. All rights reserved. • {PROFILE.timezone} (EU/NA
+            Adjusted)
+          </Text>
+          <Text style={[styles.copyright, { color: colors.textMuted }]}>
+            Discord: {PROFILE.discordUsername} • Email: {PROFILE.email}
+          </Text>
         </View>
       </View>
     </View>
@@ -105,33 +143,30 @@ export function Footer({ onNavigate, onScrollTop }: FooterProps) {
 
 const styles = StyleSheet.create({
   footer: {
-    paddingVertical: 30,
+    paddingVertical: 34,
   },
   container: {
     width: '100%',
     maxWidth: SPACING.maxContentWidth,
     alignSelf: 'center',
   },
-  topRow: {
+  topArea: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 16,
+    gap: 20,
   },
-  brandCol: {
-    gap: 6,
-  },
-  brandRow: {
+  brand: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   avatarWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 9,
-    borderWidth: 1.5,
+    width: 42,
+    height: 42,
+    borderRadius: 11,
+    borderWidth: 2,
     overflow: 'hidden',
   },
   avatarImg: {
@@ -142,44 +177,45 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '800',
   },
-  tzPill: {
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-    borderRadius: 999,
+  brandHeadline: {
+    fontSize: 13,
+    marginTop: 2,
   },
-  tzText: {
-    fontSize: 11.5,
-    fontWeight: '700',
+  linksRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 18,
   },
-  tagline: {
+  navLink: {
     fontSize: 13.5,
+    fontWeight: '600',
   },
-  actionsCol: {
+  socialsRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
+  },
+  socialCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   divider: {
     height: 1,
-    marginVertical: 18,
+    marginVertical: 20,
   },
   bottomRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: 10,
   },
-  copyText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  miniNav: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 16,
-  },
-  miniLink: {
-    fontSize: 13,
-    fontWeight: '700',
+  copyright: {
+    fontSize: 12.5,
+    fontWeight: '500',
   },
 });

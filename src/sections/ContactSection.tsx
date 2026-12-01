@@ -53,7 +53,7 @@ export function ContactSection() {
   const { colors, isDark } = useTheme();
   const { showToast } = useToast();
   const { width } = useWindowDimensions();
-  const isWide = width >= 820;
+  const isWide = width >= 900;
   const isMobile = width < 560;
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -96,7 +96,7 @@ export function ContactSection() {
       style={[
         styles.section,
         {
-          backgroundColor: colors.surfaceSoft,
+          backgroundColor: colors.canvas,
           borderBottomColor: colors.borderLight,
           paddingVertical: isMobile ? SPACING.sectionVerticalMobile : SPACING.sectionVerticalDesktop,
           paddingHorizontal: isMobile ? SPACING.horizontalMobile : SPACING.horizontalDesktop,
@@ -105,141 +105,200 @@ export function ContactSection() {
     >
       <View style={styles.container}>
         <SectionHeader
-          eyebrow="Get In Touch"
+          eyebrow="Reach Out To Me"
           title="Contact Me"
           subtitle="Reach out on Discord or Email anytime — GMT +5 adjusted for EU & NA."
         />
 
-        <View style={[styles.cardsGrid, isWide ? styles.gridRow : styles.gridCol]}>
-          {/* Discord Card */}
+        {/* Signature 2-Column Sir_portfolio Layout: LocationCard (left) + GetInTouch (right) */}
+        <View style={[styles.grid, isWide ? styles.gridRow : styles.gridCol]}>
+          {/* Left Column: LocationCard (from Sir_portfolio) */}
           <RevealOnScroll
             variant="slide-left"
-            delay={60}
-            style={isWide ? styles.cardCol : styles.fullWidth}
+            delay={40}
+            style={isWide ? styles.locationCol : styles.fullWidth}
           >
             <HoverCard
               style={[
-                styles.contactCard,
+                styles.locationCard,
                 {
                   backgroundColor: colors.cardBg,
                   borderColor: colors.borderLight,
                 },
               ]}
-              highlightBorder="#5865F2"
             >
-              <View style={styles.contactHeader}>
-                <View
-                  style={[
-                    styles.iconBox,
-                    {
-                      backgroundColor: isDark ? 'rgba(99, 102, 241, 0.2)' : '#EEF2FF',
-                      borderColor: isDark ? 'rgba(129, 140, 248, 0.4)' : '#C7D2FE',
-                    },
-                  ]}
-                >
-                  <Ionicons name="logo-discord" size={24} color={isDark ? '#818CF8' : '#4F46E5'} />
+              <View style={styles.locationHeader}>
+                <View style={[styles.iconTile, { backgroundColor: colors.blueSoftBg }]}>
+                  <Ionicons name="location" size={20} color={colors.bluePrimary} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.contactLabel, { color: colors.textMuted }]}>Discord</Text>
-                  <Text style={[styles.contactPrimary, { color: colors.textPrimary }]}>
-                    {PROFILE.discordUsername}
+                  <Text style={[styles.locationTitle, { color: colors.textPrimary }]}>
+                    My Location
                   </Text>
-                  <Text style={[styles.contactSecondary, { color: colors.textSecondary }]}>
-                    ID: {PROFILE.discordId}
+                  <Text style={[styles.locationSub, { color: colors.textSecondary }]}>
+                    {PROFILE.country} • {PROFILE.timezone}
                   </Text>
                 </View>
               </View>
 
-              <View style={styles.buttonRow}>
-                <ActionButton
-                  label={copiedKey === 'discord-user' ? 'Username Copied!' : 'Copy Username'}
-                  iconName={copiedKey === 'discord-user' ? 'checkmark-circle' : 'copy-outline'}
-                  variant={copiedKey === 'discord-user' ? 'emerald' : 'primary'}
-                  compact
-                  onPress={() =>
-                    handleCopy('discord-user', PROFILE.discordUsername, 'Discord username')
-                  }
-                />
-                <ActionButton
-                  label={copiedKey === 'discord-id' ? 'ID Copied!' : 'Copy ID'}
-                  iconName={copiedKey === 'discord-id' ? 'checkmark-circle' : 'finger-print-outline'}
-                  variant={copiedKey === 'discord-id' ? 'emerald' : 'secondary'}
-                  compact
-                  onPress={() => handleCopy('discord-id', PROFILE.discordId, 'Discord User ID')}
-                />
-                <ActionButton
-                  label="Open Profile"
-                  iconName="open-outline"
-                  variant="secondary"
-                  compact
-                  onPress={() =>
-                    openSafeExternalUrl(`https://discord.com/users/${PROFILE.discordId}`)
-                  }
-                />
+              <View
+                style={[
+                  styles.mapPlaceholder,
+                  {
+                    backgroundColor: colors.surfaceSoft,
+                    borderColor: colors.borderLight,
+                  },
+                ]}
+              >
+                <View style={[styles.pinRing, { borderColor: colors.borderMedium }]}>
+                  <View style={[styles.pinCircle, { backgroundColor: colors.blueSoftBg }]}>
+                    <Ionicons name="earth" size={34} color={colors.bluePrimary} />
+                  </View>
+                </View>
+                <Text style={[styles.pinTitle, { color: colors.textPrimary }]}>
+                  {PROFILE.country} ({PROFILE.timezone})
+                </Text>
+                <Text style={[styles.pinDesc, { color: colors.textSecondary }]}>
+                  Adjusted schedule for EU &amp; NA servers — always there whenever you need me :)
+                </Text>
               </View>
             </HoverCard>
           </RevealOnScroll>
 
-          {/* Email Card */}
+          {/* Right Column: Get in Touch Card (from Sir_portfolio) */}
           <RevealOnScroll
             variant="slide-right"
             delay={120}
-            style={isWide ? styles.cardCol : styles.fullWidth}
+            style={isWide ? styles.getInTouchCol : styles.fullWidth}
           >
             <HoverCard
               style={[
-                styles.contactCard,
+                styles.getInTouchCard,
                 {
                   backgroundColor: colors.cardBg,
                   borderColor: colors.borderLight,
                 },
               ]}
             >
-              <View style={styles.contactHeader}>
-                <View
-                  style={[
-                    styles.iconBox,
-                    {
-                      backgroundColor: colors.blueSoftBg,
-                      borderColor: colors.borderMedium,
-                    },
-                  ]}
-                >
-                  <Ionicons name="mail" size={23} color={colors.bluePrimary} />
+              <Text style={[styles.getInTouchTitle, { color: colors.textPrimary }]}>
+                Get in Touch
+              </Text>
+
+              {/* Discord Block */}
+              <View
+                style={[
+                  styles.channelBlock,
+                  {
+                    backgroundColor: colors.surfaceSoft,
+                    borderColor: colors.borderLight,
+                  },
+                ]}
+              >
+                <View style={styles.channelHeader}>
+                  <View
+                    style={[
+                      styles.iconTile,
+                      {
+                        backgroundColor: isDark ? 'rgba(99, 102, 241, 0.2)' : '#EEF2FF',
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name="logo-discord"
+                      size={22}
+                      color={isDark ? '#818CF8' : '#4F46E5'}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.channelLabel, { color: colors.textMuted }]}>Discord</Text>
+                    <Text style={[styles.channelValue, { color: colors.textPrimary }]}>
+                      {PROFILE.discordUsername}
+                    </Text>
+                    <Text style={[styles.channelMeta, { color: colors.textSecondary }]}>
+                      ID: {PROFILE.discordId}
+                    </Text>
+                  </View>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.contactLabel, { color: colors.textMuted }]}>Email</Text>
-                  <Text style={[styles.contactPrimary, { color: colors.textPrimary }]}>
-                    {PROFILE.email}
-                  </Text>
-                  <Text style={[styles.contactSecondary, { color: colors.textSecondary }]}>
-                    Server proposals &amp; management inquiries
-                  </Text>
+
+                <View style={styles.buttonRow}>
+                  <ActionButton
+                    label={copiedKey === 'discord-user' ? 'Username Copied!' : 'Copy Username'}
+                    iconName={copiedKey === 'discord-user' ? 'checkmark-circle' : 'copy-outline'}
+                    variant={copiedKey === 'discord-user' ? 'emerald' : 'primary'}
+                    compact
+                    onPress={() =>
+                      handleCopy('discord-user', PROFILE.discordUsername, 'Discord username')
+                    }
+                  />
+                  <ActionButton
+                    label={copiedKey === 'discord-id' ? 'ID Copied!' : 'Copy ID'}
+                    iconName={
+                      copiedKey === 'discord-id' ? 'checkmark-circle' : 'finger-print-outline'
+                    }
+                    variant={copiedKey === 'discord-id' ? 'emerald' : 'secondary'}
+                    compact
+                    onPress={() => handleCopy('discord-id', PROFILE.discordId, 'Discord User ID')}
+                  />
+                  <ActionButton
+                    label="Open Profile"
+                    iconName="open-outline"
+                    variant="secondary"
+                    compact
+                    onPress={() =>
+                      openSafeExternalUrl(`https://discord.com/users/${PROFILE.discordId}`)
+                    }
+                  />
                 </View>
               </View>
 
-              <View style={styles.buttonRow}>
-                <ActionButton
-                  label="Send Email"
-                  iconName="send-outline"
-                  variant="primary"
-                  compact
-                  onPress={() => setEmailModalOpen(true)}
-                />
-                <ActionButton
-                  label={copiedKey === 'email' ? 'Email Copied!' : 'Copy Email'}
-                  iconName={copiedKey === 'email' ? 'checkmark-circle' : 'copy-outline'}
-                  variant={copiedKey === 'email' ? 'emerald' : 'secondary'}
-                  compact
-                  onPress={() => handleCopy('email', PROFILE.email, 'Email address')}
-                />
+              {/* Email Block */}
+              <View
+                style={[
+                  styles.channelBlock,
+                  {
+                    backgroundColor: colors.surfaceSoft,
+                    borderColor: colors.borderLight,
+                  },
+                ]}
+              >
+                <View style={styles.channelHeader}>
+                  <View style={[styles.iconTile, { backgroundColor: colors.blueSoftBg }]}>
+                    <Ionicons name="mail" size={21} color={colors.bluePrimary} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.channelLabel, { color: colors.textMuted }]}>Email</Text>
+                    <Text style={[styles.channelValue, { color: colors.textPrimary }]}>
+                      {PROFILE.email}
+                    </Text>
+                    <Text style={[styles.channelMeta, { color: colors.textSecondary }]}>
+                      Server proposals &amp; management inquiries
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.buttonRow}>
+                  <ActionButton
+                    label="Send Email"
+                    iconName="send-outline"
+                    variant="primary"
+                    compact
+                    onPress={() => setEmailModalOpen(true)}
+                  />
+                  <ActionButton
+                    label={copiedKey === 'email' ? 'Email Copied!' : 'Copy Email'}
+                    iconName={copiedKey === 'email' ? 'checkmark-circle' : 'copy-outline'}
+                    variant={copiedKey === 'email' ? 'emerald' : 'secondary'}
+                    compact
+                    onPress={() => handleCopy('email', PROFILE.email, 'Email address')}
+                  />
+                </View>
               </View>
             </HoverCard>
           </RevealOnScroll>
         </View>
       </View>
 
-      {/* Send Email Modal (Supports Gmail Web, Default Mail App, and Copy) */}
+      {/* Send Email Modal (Open in Gmail + Copy Email ONLY) */}
       <Modal
         visible={emailModalOpen}
         transparent
@@ -366,8 +425,8 @@ const styles = StyleSheet.create({
     maxWidth: SPACING.maxContentWidth,
     alignSelf: 'center',
   },
-  cardsGrid: {
-    gap: 20,
+  grid: {
+    gap: 22,
   },
   gridRow: {
     flexDirection: 'row',
@@ -376,52 +435,120 @@ const styles = StyleSheet.create({
   gridCol: {
     flexDirection: 'column',
   },
-  cardCol: {
-    flex: 1,
+  locationCol: {
+    flex: 0.85,
+  },
+  getInTouchCol: {
+    flex: 1.15,
   },
   fullWidth: {
     width: '100%',
   },
-  contactCard: {
+  locationCard: {
     borderRadius: 18,
     borderWidth: 1.5,
-    padding: 24,
-    gap: 20,
-    minHeight: 168,
-    justifyContent: 'space-between',
+    padding: 22,
+    gap: 18,
+    height: '100%',
   },
-  contactHeader: {
+  locationHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 12,
   },
-  iconBox: {
-    width: 50,
-    height: 50,
-    borderRadius: 14,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  contactLabel: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.7,
-    marginBottom: 3,
-  },
-  contactPrimary: {
+  locationTitle: {
     fontSize: 18,
     fontWeight: '800',
   },
-  contactSecondary: {
-    fontSize: 13,
+  locationSub: {
+    fontSize: 13.5,
+    marginTop: 2,
+  },
+  mapPlaceholder: {
+    flex: 1,
+    minHeight: 220,
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  pinRing: {
+    width: 82,
+    height: 82,
+    borderRadius: 41,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  pinCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pinTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  pinDesc: {
+    fontSize: 13.5,
+    lineHeight: 20,
+    textAlign: 'center',
+    maxWidth: 280,
+  },
+  getInTouchCard: {
+    borderRadius: 18,
+    borderWidth: 1.5,
+    padding: 22,
+    gap: 14,
+  },
+  getInTouchTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    marginBottom: 4,
+  },
+  channelBlock: {
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 16,
+    gap: 14,
+  },
+  channelHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  iconTile: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  channelLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.7,
+    marginBottom: 2,
+  },
+  channelValue: {
+    fontSize: 16.5,
+    fontWeight: '800',
+  },
+  channelMeta: {
+    fontSize: 12.5,
     marginTop: 2,
   },
   buttonRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 9,
   },
   modalBackdrop: {
     flex: 1,

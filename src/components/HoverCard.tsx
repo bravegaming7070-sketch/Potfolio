@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Animated, Platform, Pressable, StyleProp, View, ViewStyle } from 'react-native';
+import { Animated, Platform, Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { SHADOWS } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 
@@ -39,7 +39,7 @@ export function HoverCard({
 
   const scale = liftAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [1, 1.01],
+    outputRange: [1, 1.008],
   });
 
   const resolvedBorder = highlightBorder ?? colors.bluePrimary;
@@ -47,6 +47,7 @@ export function HoverCard({
   const cardStyles = [
     SHADOWS.card,
     hovered ? SHADOWS.cardHover : undefined,
+    styles.overflowGuard,
     style,
     hovered ? { borderColor: resolvedBorder } : undefined,
     Platform.OS === 'web'
@@ -57,6 +58,20 @@ export function HoverCard({
         } as unknown as ViewStyle)
       : undefined,
   ];
+
+  // Signature left-edge accent stripe (from Sir_portfolio Material Card)
+  const accentStripe = (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.accentStripe,
+        {
+          backgroundColor: resolvedBorder,
+          opacity: liftAnim,
+        },
+      ]}
+    />
+  );
 
   if (!onPress) {
     const webHoverProps =
@@ -70,6 +85,7 @@ export function HoverCard({
     return (
       <Animated.View style={{ transform: [{ translateY }, { scale }] }}>
         <View style={cardStyles} {...webHoverProps}>
+          {accentStripe}
           {children}
         </View>
       </Animated.View>
@@ -85,8 +101,24 @@ export function HoverCard({
         onHoverOut={() => handleHover(false)}
         style={cardStyles}
       >
+        {accentStripe}
         {children}
       </Pressable>
     </Animated.View>
   );
 }
+
+const styles = StyleSheet.create({
+  overflowGuard: {
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  accentStripe: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    width: 3.5,
+    zIndex: 10,
+  },
+});
