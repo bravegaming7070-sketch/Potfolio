@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "potfolio",
-    "slug": "potfolio",
+    "name": "_IDK | Community Manager Portfolio",
+    "slug": "idk-portfolio",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -19,7 +19,9 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/avatar.png",
+      "name": "_IDK | Minecraft Community Manager",
+      "bundler": "metro"
     }
   }
 }
