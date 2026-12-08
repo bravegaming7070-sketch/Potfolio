@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SERVICES, SectionId } from '../data/portfolioData';
-import { SHADOWS, SPACING } from '../theme/theme';
+import { SPACING } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 import { ActionButton } from '../components/ActionButton';
 import { HoverCard } from '../components/HoverCard';
@@ -12,17 +12,6 @@ import { SectionHeader } from '../components/SectionHeader';
 interface ServicesSectionProps {
   onNavigate: (id: SectionId) => void;
 }
-
-const CORE_SPECIALTIES = [
-  'Daily / Weekly Keyalls',
-  'Giveaway Operations',
-  'Community Events',
-  'Active Chat Culture',
-  'Staff Management',
-  'Plugin Configuration',
-  'Discord Moderation',
-  'EU / NA Coverage',
-];
 
 export function ServicesSection({ onNavigate }: ServicesSectionProps) {
   const { colors } = useTheme();
@@ -38,7 +27,7 @@ export function ServicesSection({ onNavigate }: ServicesSectionProps) {
       style={[
         styles.section,
         {
-          backgroundColor: colors.surfaceSoft,
+          backgroundColor: colors.canvas,
           borderBottomColor: colors.borderLight,
           paddingVertical: isMobile ? SPACING.sectionVerticalMobile : SPACING.sectionVerticalDesktop,
           paddingHorizontal: isMobile ? SPACING.horizontalMobile : SPACING.horizontalDesktop,
@@ -60,15 +49,7 @@ export function ServicesSection({ onNavigate }: ServicesSectionProps) {
               delay={index * 70}
               style={{ flexBasis: cardBasis, flexGrow: 1 }}
             >
-              <HoverCard
-                style={[
-                  styles.serviceCard,
-                  {
-                    backgroundColor: colors.cardBg,
-                    borderColor: colors.borderLight,
-                  },
-                ]}
-              >
+              <HoverCard style={styles.serviceCard}>
                 <View style={styles.cardTopRow}>
                   <View
                     style={[
@@ -85,12 +66,12 @@ export function ServicesSection({ onNavigate }: ServicesSectionProps) {
                     style={[
                       styles.tagPill,
                       {
-                        backgroundColor: colors.cyanSoftBg,
+                        backgroundColor: colors.blueSoftBg,
                         borderColor: colors.borderMedium,
                       },
                     ]}
                   >
-                    <Text style={[styles.tagText, { color: colors.cyanSoftText }]}>
+                    <Text style={[styles.tagText, { color: colors.blueSoftText }]}>
                       {service.highlightTag}
                     </Text>
                   </View>
@@ -107,64 +88,37 @@ export function ServicesSection({ onNavigate }: ServicesSectionProps) {
           ))}
         </View>
 
-        {/* Core Specialties Chip Group (inspired by Sir_portfolio TechStack) */}
-        <RevealOnScroll variant="fade-up" delay={120}>
-          <View
-            style={[
-              styles.specialtiesBox,
-              {
-                backgroundColor: colors.cardBg,
-                borderColor: colors.borderLight,
-              },
-            ]}
-          >
-            <Text style={[styles.specialtiesTitle, { color: colors.textPrimary }]}>
-              Core Specialties &amp; Tools
-            </Text>
-            <View style={styles.chipRow}>
-              {CORE_SPECIALTIES.map((tag) => (
+        {/* Unified Card Scheme for "And Much More..." Banner */}
+        <RevealOnScroll variant="zoom-in" delay={140}>
+          <HoverCard style={styles.moreBanner}>
+            <View style={styles.moreContent}>
+              <View style={styles.moreLeft}>
                 <View
-                  key={tag}
                   style={[
-                    styles.specChip,
+                    styles.moreBadge,
                     {
-                      backgroundColor: colors.surfaceSoft,
+                      backgroundColor: colors.blueSoftBg,
                       borderColor: colors.borderMedium,
                     },
                   ]}
                 >
-                  <Text style={[styles.specChipText, { color: colors.blueSoftText }]}>{tag}</Text>
+                  <Ionicons name="add-circle" size={16} color={colors.bluePrimary} />
+                  <Text style={[styles.moreBadgeText, { color: colors.blueSoftText }]}>
+                    And Much More...
+                  </Text>
                 </View>
-              ))}
-            </View>
-          </View>
-        </RevealOnScroll>
-
-        {/* "And much more..." Highlight Strip */}
-        <RevealOnScroll variant="zoom-in" delay={150}>
-          <View
-            style={[
-              styles.moreBanner,
-              SHADOWS.card,
-              { backgroundColor: colors.bluePrimary },
-            ]}
-          >
-            <View style={styles.moreLeft}>
-              <View style={styles.moreBadge}>
-                <Ionicons name="add-circle" size={16} color={colors.white} />
-                <Text style={styles.moreBadgeText}>And Much More...</Text>
+                <Text style={[styles.moreTitle, { color: colors.textPrimary }]}>
+                  Custom moderation, staff support &amp; launch hype tailored to your server.
+                </Text>
               </View>
-              <Text style={styles.moreTitle}>
-                Custom moderation, staff support &amp; launch hype tailored to your server.
-              </Text>
+              <ActionButton
+                label="Discuss Your Server"
+                iconName="arrow-forward"
+                variant="primary"
+                onPress={() => onNavigate('contact')}
+              />
             </View>
-            <ActionButton
-              label="Discuss Your Server"
-              iconName="arrow-forward"
-              variant="primary"
-              onPress={() => onNavigate('contact')}
-            />
-          </View>
+          </HoverCard>
         </RevealOnScroll>
       </View>
     </View>
@@ -188,7 +142,6 @@ const styles = StyleSheet.create({
   },
   serviceCard: {
     borderRadius: 16,
-    borderWidth: 1.5,
     padding: 20,
     minHeight: 164,
   },
@@ -226,35 +179,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
   },
-  specialtiesBox: {
-    borderRadius: 16,
-    borderWidth: 1.5,
-    padding: 20,
-    marginBottom: 20,
-  },
-  specialtiesTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    marginBottom: 12,
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 9,
-  },
-  specChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  specChipText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-  },
   moreBanner: {
     borderRadius: 18,
     padding: 22,
+  },
+  moreContent: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
@@ -273,18 +202,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    borderWidth: 1,
     marginBottom: 8,
   },
   moreBadgeText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#FFFFFF',
   },
   moreTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#FFFFFF',
     lineHeight: 25,
   },
 });

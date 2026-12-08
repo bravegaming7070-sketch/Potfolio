@@ -1,23 +1,16 @@
 import React, { useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { SHADOWS } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 
 interface HoverCardProps {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
-  highlightBorder?: string;
   onPress?: () => void;
 }
 
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
-export function HoverCard({
-  children,
-  style,
-  highlightBorder,
-  onPress,
-}: HoverCardProps) {
+export function HoverCard({ children, style, onPress }: HoverCardProps) {
   const { colors } = useTheme();
   const [hovered, setHovered] = useState(false);
   const liftAnim = useRef(new Animated.Value(0)).current;
@@ -42,14 +35,16 @@ export function HoverCard({
     outputRange: [1, 1.008],
   });
 
-  const resolvedBorder = highlightBorder ?? colors.bluePrimary;
-
   const cardStyles = [
-    SHADOWS.card,
-    hovered ? SHADOWS.cardHover : undefined,
-    styles.overflowGuard,
+    colors.shadowCard,
+    hovered ? colors.shadowCardHover : undefined,
+    styles.baseCard,
+    {
+      backgroundColor: colors.cardBg,
+      borderColor: hovered ? colors.bluePrimary : colors.borderLight,
+    },
     style,
-    hovered ? { borderColor: resolvedBorder } : undefined,
+    hovered ? { borderColor: colors.bluePrimary } : undefined,
     Platform.OS === 'web'
       ? ({
           cursor: onPress ? 'pointer' : 'default',
@@ -59,14 +54,13 @@ export function HoverCard({
       : undefined,
   ];
 
-  // Signature left-edge accent stripe (from Sir_portfolio Material Card)
   const accentStripe = (
     <Animated.View
       pointerEvents="none"
       style={[
         styles.accentStripe,
         {
-          backgroundColor: resolvedBorder,
+          backgroundColor: colors.bluePrimary,
           opacity: liftAnim,
         },
       ]}
@@ -109,9 +103,10 @@ export function HoverCard({
 }
 
 const styles = StyleSheet.create({
-  overflowGuard: {
+  baseCard: {
     overflow: 'hidden',
     position: 'relative',
+    borderWidth: 1.5,
   },
   accentStripe: {
     position: 'absolute',

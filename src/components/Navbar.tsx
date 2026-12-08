@@ -1,7 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  Animated,
-  Easing,
   Platform,
   Pressable,
   StyleSheet,
@@ -18,62 +16,31 @@ import { ActionButton } from './ActionButton';
 
 interface NavbarProps {
   activeSection: SectionId;
-  scrollProgress: number;
+  isScrolled: boolean;
   onNavigate: (sectionId: SectionId) => void;
 }
 
-const USE_NATIVE_DRIVER = Platform.OS !== 'web';
-
-export function Navbar({ activeSection, scrollProgress, onNavigate }: NavbarProps) {
+export function Navbar({ activeSection, isScrolled, onNavigate }: NavbarProps) {
   const { colors, isDark, toggleTheme } = useTheme();
   const { width } = useWindowDimensions();
   const isCompact = width < 920;
   const isWideDesktop = width >= 1080;
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const auroraAnim = useRef(new Animated.Value(0)).current;
-  const isScrolled = scrollProgress > 0.008;
-
-  useEffect(() => {
-    const auroraLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(auroraAnim, {
-          toValue: 1,
-          duration: 2400,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: USE_NATIVE_DRIVER,
-        }),
-        Animated.timing(auroraAnim, {
-          toValue: 0,
-          duration: 2400,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: USE_NATIVE_DRIVER,
-        }),
-      ])
-    );
-    auroraLoop.start();
-    return () => auroraLoop.stop();
-  }, [auroraAnim]);
-
   const handleLinkPress = (id: SectionId) => {
     setMenuOpen(false);
     onNavigate(id);
   };
 
-  const auroraTranslateX = auroraAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [-90, 90],
-  });
-
   const pillSurfaceStyle = {
     backgroundColor: isDark
       ? isScrolled
-        ? 'rgba(11, 24, 51, 0.56)'
-        : 'rgba(11, 24, 51, 0.34)'
+        ? 'rgba(14, 30, 62, 0.72)'
+        : 'rgba(14, 30, 62, 0.45)'
       : isScrolled
-      ? 'rgba(255, 255, 255, 0.68)'
-      : 'rgba(255, 255, 255, 0.46)',
-    borderColor: isDark ? 'rgba(148, 190, 255, 0.24)' : 'rgba(29, 99, 237, 0.2)',
+      ? 'rgba(255, 255, 255, 0.78)'
+      : 'rgba(255, 255, 255, 0.56)',
+    borderColor: isScrolled ? colors.borderMedium : colors.borderLight,
   };
 
   const glassBlurStyle =
@@ -89,19 +56,6 @@ export function Navbar({ activeSection, scrollProgress, onNavigate }: NavbarProp
 
   return (
     <View style={styles.wrapper} pointerEvents="box-none">
-      {/* Subtle Top Scroll Progress Line */}
-      <View style={styles.progressTrack} pointerEvents="none">
-        <View
-          style={[
-            styles.progressFill,
-            {
-              backgroundColor: colors.bluePrimary,
-              width: `${Math.max(0, Math.min(100, scrollProgress * 100))}%`,
-            },
-          ]}
-        />
-      </View>
-
       <View style={styles.inner} pointerEvents="box-none">
         {!isCompact ? (
           <>
@@ -150,20 +104,6 @@ export function Navbar({ activeSection, scrollProgress, onNavigate }: NavbarProp
                   );
                 })}
               </View>
-
-              {isScrolled ? (
-                <View style={styles.auroraTrack} pointerEvents="none">
-                  <Animated.View
-                    style={[
-                      styles.auroraBeam,
-                      {
-                        backgroundColor: colors.blueSky,
-                        transform: [{ translateX: auroraTranslateX }],
-                      },
-                    ]}
-                  />
-                </View>
-              ) : null}
             </View>
 
             {/* Separate Dark Toggle + Hire Me Button Cluster */}
@@ -278,11 +218,11 @@ export function Navbar({ activeSection, scrollProgress, onNavigate }: NavbarProp
         <View
           style={[
             styles.mobileDrawer,
-            SHADOWS.cardHover,
+            colors.shadowCardHover,
             {
               borderColor: colors.borderMedium,
               backgroundColor: isDark
-                ? 'rgba(11, 24, 51, 0.92)'
+                ? 'rgba(14, 30, 62, 0.94)'
                 : 'rgba(255, 255, 255, 0.94)',
             },
             glassBlurStyle,
@@ -331,20 +271,12 @@ const styles = StyleSheet.create({
     zIndex: 50,
     backgroundColor: 'transparent',
   },
-  progressTrack: {
-    height: 2.5,
-    width: '100%',
-    backgroundColor: 'transparent',
-  },
-  progressFill: {
-    height: '100%',
-  },
   inner: {
     width: '100%',
     maxWidth: SPACING.maxContentWidth + 64,
     alignSelf: 'center',
     paddingHorizontal: 20,
-    paddingTop: 12,
+    paddingTop: 14,
     paddingBottom: 8,
     flexDirection: 'row',
     alignItems: 'center',
@@ -359,8 +291,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     paddingHorizontal: 8,
     paddingVertical: 5,
-    position: 'relative',
-    overflow: 'hidden',
   },
   linksRow: {
     flexDirection: 'row',
@@ -381,21 +311,6 @@ const styles = StyleSheet.create({
   },
   navLinkTextActive: {
     fontWeight: '700',
-  },
-  auroraTrack: {
-    position: 'absolute',
-    bottom: 0,
-    left: 20,
-    right: 20,
-    height: 1.5,
-    overflow: 'hidden',
-    alignItems: 'center',
-  },
-  auroraBeam: {
-    width: '45%',
-    height: 1.5,
-    opacity: 0.7,
-    borderRadius: 2,
   },
   rightCluster: {
     flexDirection: 'row',

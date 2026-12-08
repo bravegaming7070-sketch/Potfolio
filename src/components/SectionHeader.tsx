@@ -8,7 +8,6 @@ interface SectionHeaderProps {
   title: string;
   subtitle?: string;
   centered?: boolean;
-  dark?: boolean;
 }
 
 export function SectionHeader({
@@ -16,7 +15,6 @@ export function SectionHeader({
   title,
   subtitle,
   centered = false,
-  dark = false,
 }: SectionHeaderProps) {
   const { colors } = useTheme();
 
@@ -26,37 +24,20 @@ export function SectionHeader({
         <View
           style={[
             styles.eyebrowBadge,
-            dark
-              ? {
-                  backgroundColor: 'rgba(37, 99, 235, 0.24)',
-                  borderColor: 'rgba(96, 165, 250, 0.35)',
-                }
-              : {
-                  backgroundColor: colors.blueSoftBg,
-                  borderColor: colors.borderMedium,
-                },
+            {
+              backgroundColor: colors.blueSoftBg,
+              borderColor: colors.borderMedium,
+            },
           ]}
         >
-          <View
-            style={[
-              styles.eyebrowDot,
-              { backgroundColor: dark ? colors.blueSky : colors.bluePrimary },
-            ]}
-          />
-          <Text
-            style={[
-              styles.eyebrowText,
-              { color: dark ? '#93C5FD' : colors.blueSoftText },
-            ]}
-          >
-            {eyebrow}
-          </Text>
+          <View style={[styles.eyebrowDot, { backgroundColor: colors.bluePrimary }]} />
+          <Text style={[styles.eyebrowText, { color: colors.blueSoftText }]}>{eyebrow}</Text>
         </View>
         <Text
           style={[
             styles.title,
             centered ? styles.textCenter : undefined,
-            { color: dark ? '#F8FBFF' : colors.textPrimary },
+            { color: colors.textPrimary },
           ]}
         >
           {title}
@@ -70,7 +51,7 @@ export function SectionHeader({
             style={[
               styles.subtitle,
               centered ? styles.textCenter : undefined,
-              { color: dark ? '#B8CEEF' : colors.textSecondary },
+              { color: colors.textSecondary },
             ]}
           >
             {subtitle}

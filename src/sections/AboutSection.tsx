@@ -19,29 +19,24 @@ const QUICK_FACTS: {
   value: string;
 }[] = [
   {
-    icon: 'person-outline',
-    label: 'Handle & Age',
-    value: `${PROFILE.handle} • ${PROFILE.age} Years Old`,
+    icon: 'ribbon-outline',
+    label: 'Specialty',
+    value: 'Community & Executive Management',
   },
   {
-    icon: 'location-outline',
-    label: 'Location & Timezone',
-    value: `${PROFILE.country} (${PROFILE.timezone})`,
-  },
-  {
-    icon: 'time-outline',
-    label: 'EU / NA Schedule',
-    value: 'Adjusted Schedule — Always ready when needed',
-  },
-  {
-    icon: 'cube-outline',
-    label: 'Experience',
-    value: `${PROFILE.minecraftYears} in Minecraft • ${PROFILE.managementYears} in Community Management`,
+    icon: 'globe-outline',
+    label: 'Timezone',
+    value: `${PROFILE.timezone} (${PROFILE.timezoneNote})`,
   },
   {
     icon: 'shield-checkmark-outline',
-    label: 'Reputation',
-    value: `${PROFILE.vouchesCount}+ Vouches • ${PROFILE.devouchesCount} De-vouches (${PROFILE.vouchPlatforms})`,
+    label: 'Verified Platforms',
+    value: PROFILE.vouchPlatforms,
+  },
+  {
+    icon: 'flash-outline',
+    label: 'Core Focus',
+    value: 'Retention, Events, Staff & Community Growth',
   },
 ];
 
@@ -67,11 +62,11 @@ export function AboutSection({ onNavigate }: AboutSectionProps) {
         <SectionHeader
           eyebrow="About"
           title="About Me"
-          subtitle="Proven reputation, flexible EU/NA availability, and 3 years inside the Minecraft community."
+          subtitle="Background, availability, and how I support EU & NA Minecraft servers."
         />
 
         <View style={[styles.grid, isWide ? styles.gridRow : styles.gridCol]}>
-          {/* Left Column: Narrative Bio + Action Buttons (from Sir_portfolio About) */}
+          {/* Left Column: Unique Human Story & EU/NA Schedule Commitment */}
           <RevealOnScroll
             variant="slide-left"
             delay={40}
@@ -80,12 +75,7 @@ export function AboutSection({ onNavigate }: AboutSectionProps) {
             <View style={styles.paragraphs}>
               <Text style={[styles.leadParagraph, { color: colors.textPrimary }]}>
                 Hello! I am <Text style={{ color: colors.blueSky }}>{PROFILE.handle}</Text>, a{' '}
-                16-year-old from {PROFILE.country} ({PROFILE.timezone}) specializing in Community
-                Management.
-              </Text>
-
-              <Text style={[styles.paragraph, { color: colors.textSecondary }]}>
-                I have{' '}
+                {PROFILE.age}-year-old from {PROFILE.country} with{' '}
                 <Text
                   style={[
                     styles.inlineHighlight,
@@ -93,7 +83,7 @@ export function AboutSection({ onNavigate }: AboutSectionProps) {
                   ]}
                 >
                   {' '}
-                  3 years in Minecraft{' '}
+                  {PROFILE.minecraftYears} in Minecraft{' '}
                 </Text>{' '}
                 and{' '}
                 <Text
@@ -103,27 +93,7 @@ export function AboutSection({ onNavigate }: AboutSectionProps) {
                   ]}
                 >
                   {' '}
-                  2 years in Community Management{' '}
-                </Text>
-                , backed by{' '}
-                <Text
-                  style={[
-                    styles.inlineHighlight,
-                    { color: colors.emeraldText, backgroundColor: colors.emeraldBg },
-                  ]}
-                >
-                  {' '}
-                  55+ vouches{' '}
-                </Text>{' '}
-                on {PROFILE.vouchPlatforms} with{' '}
-                <Text
-                  style={[
-                    styles.inlineHighlight,
-                    { color: colors.emeraldText, backgroundColor: colors.emeraldBg },
-                  ]}
-                >
-                  {' '}
-                  0 de-vouches{' '}
+                  {PROFILE.managementYears} in Community Management{' '}
                 </Text>
                 .
               </Text>
@@ -132,9 +102,10 @@ export function AboutSection({ onNavigate }: AboutSectionProps) {
               <View
                 style={[
                   styles.calloutBox,
+                  colors.shadowCard,
                   {
                     backgroundColor: colors.cardBg,
-                    borderColor: colors.borderMedium,
+                    borderColor: colors.borderLight,
                     borderLeftColor: colors.bluePrimary,
                   },
                 ]}
@@ -147,7 +118,7 @@ export function AboutSection({ onNavigate }: AboutSectionProps) {
                 </View>
                 <Text style={[styles.calloutAnswer, { color: colors.textSecondary }]}>
                   I maintain an{' '}
-                  <Text style={{ fontWeight: '700', color: colors.bluePrimary }}>
+                  <Text style={{ fontWeight: '700', color: colors.blueSky }}>
                     adjusted schedule
                   </Text>
                   . I&apos;ll always be there whenever you need me :)
@@ -171,21 +142,13 @@ export function AboutSection({ onNavigate }: AboutSectionProps) {
             </View>
           </RevealOnScroll>
 
-          {/* Right Column: QuickFacts Card (from Sir_portfolio) */}
+          {/* Right Column: Non-Redundant Quick Facts */}
           <RevealOnScroll
             variant="slide-right"
-            delay={140}
+            delay={120}
             style={isWide ? styles.factsColumn : styles.fullWidth}
           >
-            <HoverCard
-              style={[
-                styles.quickFactsCard,
-                {
-                  backgroundColor: colors.cardBg,
-                  borderColor: colors.borderLight,
-                },
-              ]}
-            >
+            <HoverCard style={styles.quickFactsCard}>
               <Text style={[styles.quickFactsTitle, { color: colors.textPrimary }]}>
                 Quick Facts
               </Text>
@@ -250,41 +213,37 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   paragraphs: {
-    gap: 16,
+    gap: 18,
     marginBottom: 24,
   },
   leadParagraph: {
-    fontSize: 19,
+    fontSize: 18.5,
     lineHeight: 30,
     fontWeight: '700',
-  },
-  paragraph: {
-    fontSize: 16,
-    lineHeight: 27,
   },
   inlineHighlight: {
     fontWeight: '800',
   },
   calloutBox: {
-    borderRadius: 14,
-    borderWidth: 1,
+    borderRadius: 15,
+    borderWidth: 1.5,
     borderLeftWidth: 4,
-    padding: 16,
+    padding: 18,
   },
   calloutHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 5,
+    marginBottom: 6,
   },
   calloutQuestion: {
-    fontSize: 14.5,
+    fontSize: 15,
     fontWeight: '800',
     flex: 1,
   },
   calloutAnswer: {
-    fontSize: 14,
-    lineHeight: 21,
+    fontSize: 14.5,
+    lineHeight: 22,
   },
   buttonRow: {
     flexDirection: 'row',
@@ -292,8 +251,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   quickFactsCard: {
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: 18,
     padding: 24,
   },
   quickFactsTitle: {

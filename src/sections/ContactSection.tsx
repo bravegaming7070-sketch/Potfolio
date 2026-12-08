@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PROFILE } from '../data/portfolioData';
-import { SHADOWS, SPACING } from '../theme/theme';
+import { SPACING } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { openSafeExternalUrl } from '../utils/safeLinks';
@@ -50,7 +50,7 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
 }
 
 export function ContactSection() {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { showToast } = useToast();
   const { width } = useWindowDimensions();
   const isWide = width >= 900;
@@ -96,7 +96,7 @@ export function ContactSection() {
       style={[
         styles.section,
         {
-          backgroundColor: colors.canvas,
+          backgroundColor: colors.surfaceSoft,
           borderBottomColor: colors.borderLight,
           paddingVertical: isMobile ? SPACING.sectionVerticalMobile : SPACING.sectionVerticalDesktop,
           paddingHorizontal: isMobile ? SPACING.horizontalMobile : SPACING.horizontalDesktop,
@@ -107,33 +107,24 @@ export function ContactSection() {
         <SectionHeader
           eyebrow="Reach Out To Me"
           title="Contact Me"
-          subtitle="Reach out on Discord or Email anytime — GMT +5 adjusted for EU & NA."
+          subtitle="Reach out directly on Discord or Email anytime."
         />
 
-        {/* Signature 2-Column Sir_portfolio Layout: LocationCard (left) + GetInTouch (right) */}
         <View style={[styles.grid, isWide ? styles.gridRow : styles.gridCol]}>
-          {/* Left Column: LocationCard (from Sir_portfolio) */}
+          {/* Left Column: Location Card */}
           <RevealOnScroll
             variant="slide-left"
             delay={40}
             style={isWide ? styles.locationCol : styles.fullWidth}
           >
-            <HoverCard
-              style={[
-                styles.locationCard,
-                {
-                  backgroundColor: colors.cardBg,
-                  borderColor: colors.borderLight,
-                },
-              ]}
-            >
+            <HoverCard style={styles.locationCard}>
               <View style={styles.locationHeader}>
                 <View style={[styles.iconTile, { backgroundColor: colors.blueSoftBg }]}>
                   <Ionicons name="location" size={20} color={colors.bluePrimary} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.locationTitle, { color: colors.textPrimary }]}>
-                    My Location
+                    Availability
                   </Text>
                   <Text style={[styles.locationSub, { color: colors.textSecondary }]}>
                     {PROFILE.country} • {PROFILE.timezone}
@@ -145,7 +136,7 @@ export function ContactSection() {
                 style={[
                   styles.mapPlaceholder,
                   {
-                    backgroundColor: colors.surfaceSoft,
+                    backgroundColor: colors.cardInnerBg,
                     borderColor: colors.borderLight,
                   },
                 ]}
@@ -156,30 +147,22 @@ export function ContactSection() {
                   </View>
                 </View>
                 <Text style={[styles.pinTitle, { color: colors.textPrimary }]}>
-                  {PROFILE.country} ({PROFILE.timezone})
+                  {PROFILE.timezoneNote}
                 </Text>
                 <Text style={[styles.pinDesc, { color: colors.textSecondary }]}>
-                  Adjusted schedule for EU &amp; NA servers — always there whenever you need me :)
+                  Online for EU &amp; NA peak hours — fast response on Discord and Email.
                 </Text>
               </View>
             </HoverCard>
           </RevealOnScroll>
 
-          {/* Right Column: Get in Touch Card (from Sir_portfolio) */}
+          {/* Right Column: Get in Touch Card */}
           <RevealOnScroll
             variant="slide-right"
             delay={120}
             style={isWide ? styles.getInTouchCol : styles.fullWidth}
           >
-            <HoverCard
-              style={[
-                styles.getInTouchCard,
-                {
-                  backgroundColor: colors.cardBg,
-                  borderColor: colors.borderLight,
-                },
-              ]}
-            >
+            <HoverCard style={styles.getInTouchCard}>
               <Text style={[styles.getInTouchTitle, { color: colors.textPrimary }]}>
                 Get in Touch
               </Text>
@@ -189,25 +172,14 @@ export function ContactSection() {
                 style={[
                   styles.channelBlock,
                   {
-                    backgroundColor: colors.surfaceSoft,
+                    backgroundColor: colors.cardInnerBg,
                     borderColor: colors.borderLight,
                   },
                 ]}
               >
                 <View style={styles.channelHeader}>
-                  <View
-                    style={[
-                      styles.iconTile,
-                      {
-                        backgroundColor: isDark ? 'rgba(99, 102, 241, 0.2)' : '#EEF2FF',
-                      },
-                    ]}
-                  >
-                    <Ionicons
-                      name="logo-discord"
-                      size={22}
-                      color={isDark ? '#818CF8' : '#4F46E5'}
-                    />
+                  <View style={[styles.iconTile, { backgroundColor: colors.blueSoftBg }]}>
+                    <Ionicons name="logo-discord" size={22} color={colors.bluePrimary} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.channelLabel, { color: colors.textMuted }]}>Discord</Text>
@@ -256,7 +228,7 @@ export function ContactSection() {
                 style={[
                   styles.channelBlock,
                   {
-                    backgroundColor: colors.surfaceSoft,
+                    backgroundColor: colors.cardInnerBg,
                     borderColor: colors.borderLight,
                   },
                 ]}
@@ -314,7 +286,7 @@ export function ContactSection() {
           <View
             style={[
               styles.modalCard,
-              SHADOWS.cardHover,
+              colors.shadowCardHover,
               {
                 backgroundColor: colors.cardBg,
                 borderColor: colors.borderMedium,
@@ -330,7 +302,7 @@ export function ContactSection() {
                   <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
                     Send Email to {PROFILE.handle}
                   </Text>
-                  <Text style={[styles.modalRecipient, { color: colors.bluePrimary }]}>
+                  <Text style={[styles.modalRecipient, { color: colors.blueSky }]}>
                     {PROFILE.email}
                   </Text>
                 </View>
@@ -342,7 +314,7 @@ export function ContactSection() {
                 style={[
                   styles.closeButton,
                   {
-                    backgroundColor: colors.surfaceSoft,
+                    backgroundColor: colors.cardInnerBg,
                     borderColor: colors.borderLight,
                   },
                   Platform.OS === 'web'
@@ -364,7 +336,7 @@ export function ContactSection() {
                 style={[
                   styles.modalInput,
                   {
-                    backgroundColor: colors.surfaceSoft,
+                    backgroundColor: colors.cardInnerBg,
                     borderColor: colors.borderLight,
                     color: colors.textPrimary,
                   },
@@ -387,7 +359,7 @@ export function ContactSection() {
                   styles.modalInput,
                   styles.modalTextarea,
                   {
-                    backgroundColor: colors.surfaceSoft,
+                    backgroundColor: colors.cardInnerBg,
                     borderColor: colors.borderLight,
                     color: colors.textPrimary,
                   },
@@ -446,7 +418,6 @@ const styles = StyleSheet.create({
   },
   locationCard: {
     borderRadius: 18,
-    borderWidth: 1.5,
     padding: 22,
     gap: 18,
     height: '100%',
@@ -503,7 +474,6 @@ const styles = StyleSheet.create({
   },
   getInTouchCard: {
     borderRadius: 18,
-    borderWidth: 1.5,
     padding: 22,
     gap: 14,
   },

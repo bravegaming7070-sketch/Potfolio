@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AVATAR_SOURCE, PROFILE, SectionId } from '../data/portfolioData';
-import { SHADOWS, SPACING } from '../theme/theme';
+import { SPACING } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 import { useTypewriter } from '../hooks/useTypewriter';
 import { openSafeExternalUrl } from '../utils/safeLinks';
@@ -158,7 +158,7 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
         },
       ]}
     >
-      {/* HeroBackground: Subtle Grid + Drifting Glow Blobs (from Sir_portfolio) */}
+      {/* Subtle Grid + Drifting Glow Blobs */}
       {Platform.OS === 'web' ? (
         <View
           pointerEvents="none"
@@ -201,7 +201,7 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
         ]}
       >
         <View style={[styles.heroGrid, isWide ? styles.rowWide : styles.colReverse]}>
-          {/* Left Column: Eyebrow, Giant Handle, Typewriter, Tagline, Actions & Socials */}
+          {/* Left Column: Intro + Typewriter + Concise Tagline + Actions */}
           <View style={isWide ? styles.leftCol : styles.fullCol}>
             <RevealOnScroll immediate variant="fade-up" delay={40}>
               <Text style={[styles.eyebrow, { color: colors.blueSky }]}>Hello, I am</Text>
@@ -219,7 +219,6 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
               </Text>
             </RevealOnScroll>
 
-            {/* Live Typewriter Role Line (from Sir_portfolio) */}
             <RevealOnScroll immediate variant="fade-up" delay={180}>
               <View style={styles.typewriterRow}>
                 <Text style={[styles.typewriterText, { color: colors.blueBright }]}>
@@ -236,12 +235,8 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
 
             <RevealOnScroll immediate variant="fade-up" delay={240}>
               <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
-                <Text style={{ fontWeight: '700', color: colors.textPrimary }}>3 years</Text> in
-                Minecraft and{' '}
-                <Text style={{ fontWeight: '700', color: colors.textPrimary }}>2 years</Text> in
-                Community Management across{' '}
-                <Text style={{ fontWeight: '700', color: colors.bluePrimary }}>16+ servers</Text> —
-                keeping EU &amp; NA communities active on an adjusted GMT +5 schedule.
+                Helping Minecraft networks build active, organized, and lasting player communities
+                across EU &amp; NA timezones.
               </Text>
             </RevealOnScroll>
 
@@ -262,7 +257,6 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
                   />
                 </View>
 
-                {/* Quick Social Icon Row (from Sir_portfolio Hero) */}
                 <View style={styles.socialsRow}>
                   <Pressable
                     onPress={() =>
@@ -272,6 +266,7 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
                     accessibilityLabel="Discord Profile"
                     style={[
                       styles.socialCircle,
+                      colors.shadowCard,
                       {
                         backgroundColor: colors.cardBg,
                         borderColor: colors.borderMedium,
@@ -289,6 +284,7 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
                     accessibilityLabel="Email _IDK"
                     style={[
                       styles.socialCircle,
+                      colors.shadowCard,
                       {
                         backgroundColor: colors.cardBg,
                         borderColor: colors.borderMedium,
@@ -300,30 +296,20 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
                   >
                     <Ionicons name="mail" size={19} color={colors.bluePrimary} />
                   </Pressable>
-                  <View
-                    style={[
-                      styles.rateTagPill,
-                      {
-                        backgroundColor: colors.blueSoftBg,
-                        borderColor: colors.borderMedium,
-                      },
-                    ]}
-                  >
-                    <Ionicons name="logo-bitcoin" size={14} color={colors.bluePrimary} />
-                    <Text style={[styles.rateTagText, { color: colors.blueSoftText }]}>
-                      {PROFILE.pricingRange} • {PROFILE.paymentMethod}
-                    </Text>
-                  </View>
                 </View>
               </View>
             </RevealOnScroll>
           </View>
 
-          {/* Right Column: HeroPortrait Frame + Offset Decorative Border + 2 Floating Chips */}
+          {/* Right Column: HeroPortrait Frame + Unified Blue Floating Chips */}
           <View style={isWide ? styles.rightCol : styles.portraitMobileWrap}>
             <RevealOnScroll immediate variant="zoom-in" delay={140}>
-              <View style={[styles.portraitRoot, isWide ? styles.portraitRootDesktop : styles.portraitRootMobile]}>
-                {/* Offset decorative glowing frame behind portrait */}
+              <View
+                style={[
+                  styles.portraitRoot,
+                  isWide ? styles.portraitRootDesktop : styles.portraitRootMobile,
+                ]}
+              >
                 {isWide ? (
                   <View
                     pointerEvents="none"
@@ -337,11 +323,10 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
                   />
                 ) : null}
 
-                {/* Main Pixel Avatar Frame */}
                 <View
                   style={[
                     styles.portraitFrame,
-                    SHADOWS.cardHover,
+                    colors.shadowCardHover,
                     isWide ? styles.portraitFrameDesktop : styles.portraitFrameMobile,
                     {
                       borderColor: colors.borderMedium,
@@ -361,14 +346,13 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
                   />
                 </View>
 
-                {/* Floating Glass Chip 1 (Bottom-Left on desktop) */}
                 {isWide ? (
                   <Animated.View
                     pointerEvents="none"
                     style={[
                       styles.chip,
                       styles.chip1,
-                      SHADOWS.card,
+                      colors.shadowCard,
                       {
                         backgroundColor: colors.navbarBg,
                         borderColor: colors.borderMedium,
@@ -396,14 +380,13 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
                   </Animated.View>
                 ) : null}
 
-                {/* Floating Glass Chip 2 (Top-Right on desktop) */}
                 {isWide ? (
                   <Animated.View
                     pointerEvents="none"
                     style={[
                       styles.chip,
                       styles.chip2,
-                      SHADOWS.card,
+                      colors.shadowCard,
                       {
                         backgroundColor: colors.navbarBg,
                         borderColor: colors.borderMedium,
@@ -417,8 +400,8 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
                         : undefined,
                     ]}
                   >
-                    <View style={[styles.chipIconTile, { backgroundColor: colors.emeraldBg }]}>
-                      <Ionicons name="location" size={18} color={colors.emeraldText} />
+                    <View style={[styles.chipIconTile, { backgroundColor: colors.blueSoftBg }]}>
+                      <Ionicons name="location" size={18} color={colors.bluePrimary} />
                     </View>
                     <View>
                       <Text style={[styles.chipPrimary, { color: colors.textPrimary }]}>
@@ -435,7 +418,6 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
           </View>
         </View>
 
-        {/* Bottom ScrollCue (from Sir_portfolio) */}
         <Pressable
           onPress={onScrollToSnapshot}
           accessibilityRole="button"
@@ -562,7 +544,7 @@ const styles = StyleSheet.create({
     fontSize: 16.5,
     lineHeight: 26,
     marginBottom: 28,
-    maxWidth: 540,
+    maxWidth: 530,
   },
   actionsBlock: {
     gap: 18,
@@ -585,19 +567,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  rateTagPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 13,
-    paddingVertical: 9,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  rateTagText: {
-    fontSize: 12.5,
-    fontWeight: '700',
   },
   portraitRoot: {
     position: 'relative',

@@ -33,7 +33,7 @@ export function Footer({ onNavigate, onScrollTop }: FooterProps) {
       style={[
         styles.footer,
         {
-          backgroundColor: colors.surfaceSoft,
+          backgroundColor: colors.canvas,
           paddingHorizontal: isMobile ? SPACING.horizontalMobile : SPACING.horizontalDesktop,
         },
       ]}

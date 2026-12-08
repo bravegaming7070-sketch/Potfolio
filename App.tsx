@@ -25,7 +25,6 @@ import { Footer } from './src/components/Footer';
 import { HeroSection } from './src/sections/HeroSection';
 import { SnapshotSection } from './src/sections/SnapshotSection';
 import { AboutSection } from './src/sections/AboutSection';
-import { SocialsSection } from './src/sections/SocialsSection';
 import { ServicesSection } from './src/sections/ServicesSection';
 import { ExperienceSection } from './src/sections/ExperienceSection';
 import { PaymentSection } from './src/sections/PaymentSection';
@@ -50,7 +49,7 @@ function PortfolioContent() {
   const sectionPositions = useRef<Partial<Record<SectionId, number>>>({});
   const snapshotYRef = useRef<number>(720);
   const [activeSection, setActiveSection] = useState<SectionId>('about');
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [showBackTop, setShowBackTop] = useState(false);
   const backTopAnim = useRef(new Animated.Value(0)).current;
   const { notifyScroll } = useScrollNotifier();
@@ -99,10 +98,9 @@ function PortfolioContent() {
 
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-      const maxScroll = Math.max(1, contentSize.height - layoutMeasurement.height);
-      const progress = Math.max(0, Math.min(1, contentOffset.y / maxScroll));
-      setScrollProgress(progress);
+      const { contentOffset } = event.nativeEvent;
+      const scrolledPastTop = contentOffset.y > 24;
+      setIsScrolled((prev) => (prev === scrolledPastTop ? prev : scrolledPastTop));
 
       const shouldShow = contentOffset.y > 340;
       setShowBackTop((prev) => (prev === shouldShow ? prev : shouldShow));
@@ -154,8 +152,6 @@ function PortfolioContent() {
           <AboutSection onNavigate={handleNavigate} />
         </View>
 
-        <SocialsSection onNavigate={handleNavigate} />
-
         <View onLayout={(e) => registerSection('services')(e.nativeEvent.layout.y)}>
           <ServicesSection onNavigate={handleNavigate} />
         </View>
@@ -177,7 +173,7 @@ function PortfolioContent() {
 
       <Navbar
         activeSection={activeSection}
-        scrollProgress={scrollProgress}
+        isScrolled={isScrolled}
         onNavigate={handleNavigate}
       />
 

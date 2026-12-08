@@ -1,3 +1,11 @@
+export interface CardShadowStyle {
+  shadowColor: string;
+  shadowOffset: { width: number; height: number };
+  shadowOpacity: number;
+  shadowRadius: number;
+  elevation: number;
+}
+
 export interface ThemePalette {
   mode: 'light' | 'dark';
   white: string;
@@ -5,10 +13,8 @@ export interface ThemePalette {
   surfaceSoft: string;
   surfaceTint: string;
   cardBg: string;
-  cardAltBg: string;
+  cardInnerBg: string;
   navbarBg: string;
-  paymentSectionBg: string;
-  paymentSectionBorder: string;
 
   borderLight: string;
   borderMedium: string;
@@ -23,8 +29,6 @@ export interface ThemePalette {
   blueSky: string;
   blueSoftBg: string;
   blueSoftText: string;
-  cyanSoftBg: string;
-  cyanSoftText: string;
 
   // Distinct Button Colors (Amber-Orange contrast against White/Dark & Blue)
   buttonPrimary: string;
@@ -35,19 +39,18 @@ export interface ThemePalette {
   buttonSecondaryBorder: string;
   buttonSecondaryText: string;
 
+  // Status / Copy confirmation accents
   emeraldBg: string;
   emeraldBorder: string;
   emeraldText: string;
   emeraldDot: string;
 
-  goldBg: string;
-  goldBorder: string;
-  goldText: string;
-  originCardBg: string;
-
   toggleBg: string;
   toggleBorder: string;
   toggleText: string;
+
+  shadowCard: CardShadowStyle;
+  shadowCardHover: CardShadowStyle;
 }
 
 export const LIGHT_THEME: ThemePalette = {
@@ -57,13 +60,11 @@ export const LIGHT_THEME: ThemePalette = {
   surfaceSoft: '#F5F9FF',
   surfaceTint: '#EAF2FF',
   cardBg: '#FFFFFF',
-  cardAltBg: '#F5F9FF',
-  navbarBg: 'rgba(255, 255, 255, 0.92)',
-  paymentSectionBg: '#0B2454',
-  paymentSectionBorder: '#163878',
+  cardInnerBg: '#F4F8FF',
+  navbarBg: 'rgba(255, 255, 255, 0.72)',
 
   borderLight: '#DCE8FA',
-  borderMedium: '#BBD3F8',
+  borderMedium: '#B9D1F7',
 
   textPrimary: '#0A1E3F',
   textSecondary: '#3E5578',
@@ -73,10 +74,8 @@ export const LIGHT_THEME: ThemePalette = {
   bluePrimary: '#1D63ED',
   blueBright: '#2563EB',
   blueSky: '#0EA5E9',
-  blueSoftBg: '#E3EEFF',
-  blueSoftText: '#144EC4',
-  cyanSoftBg: '#E0F4FF',
-  cyanSoftText: '#0369A1',
+  blueSoftBg: '#E6F0FF',
+  blueSoftText: '#1652CC',
 
   buttonPrimary: '#F97316',
   buttonPrimaryHover: '#EA580C',
@@ -91,14 +90,24 @@ export const LIGHT_THEME: ThemePalette = {
   emeraldText: '#047857',
   emeraldDot: '#10B981',
 
-  goldBg: '#FFFBEB',
-  goldBorder: '#FDE68A',
-  goldText: '#B45309',
-  originCardBg: '#FFFDF7',
-
   toggleBg: '#F1F5FB',
-  toggleBorder: '#CBDDF7',
+  toggleBorder: '#B9D1F7',
   toggleText: '#0A1E3F',
+
+  shadowCard: {
+    shadowColor: '#0F2E6E',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 4,
+  },
+  shadowCardHover: {
+    shadowColor: '#1D63ED',
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.16,
+    shadowRadius: 28,
+    elevation: 8,
+  },
 };
 
 export const DARK_THEME: ThemePalette = {
@@ -106,15 +115,13 @@ export const DARK_THEME: ThemePalette = {
   white: '#FFFFFF',
   canvas: '#060F22',
   surfaceSoft: '#0B1833',
-  surfaceTint: '#11234A',
-  cardBg: '#102042',
-  cardAltBg: '#0D1B38',
-  navbarBg: 'rgba(6, 15, 34, 0.92)',
-  paymentSectionBg: '#071229',
-  paymentSectionBorder: '#1A3468',
+  surfaceTint: '#102246',
+  cardBg: '#0E1E3E',
+  cardInnerBg: '#12264E',
+  navbarBg: 'rgba(11, 24, 51, 0.62)',
 
-  borderLight: '#1B3363',
-  borderMedium: '#2B4C8C',
+  borderLight: '#1D376B',
+  borderMedium: '#2B4E91',
 
   textPrimary: '#F8FBFF',
   textSecondary: '#B9CCE8',
@@ -124,10 +131,8 @@ export const DARK_THEME: ThemePalette = {
   bluePrimary: '#3B82F6',
   blueBright: '#60A5FA',
   blueSky: '#38BDF8',
-  blueSoftBg: 'rgba(59, 130, 246, 0.2)',
+  blueSoftBg: 'rgba(59, 130, 246, 0.18)',
   blueSoftText: '#93C5FD',
-  cyanSoftBg: 'rgba(56, 189, 248, 0.16)',
-  cyanSoftText: '#7DD3FC',
 
   buttonPrimary: '#F97316',
   buttonPrimaryHover: '#FB923C',
@@ -142,31 +147,27 @@ export const DARK_THEME: ThemePalette = {
   emeraldText: '#6EE7B7',
   emeraldDot: '#34D399',
 
-  goldBg: 'rgba(245, 158, 11, 0.16)',
-  goldBorder: 'rgba(251, 191, 36, 0.45)',
-  goldText: '#FCD34D',
-  originCardBg: '#17233B',
-
-  toggleBg: '#11234A',
-  toggleBorder: '#2B4C8C',
+  toggleBg: '#12264E',
+  toggleBorder: '#2B4E91',
   toggleText: '#F8FBFF',
+
+  shadowCard: {
+    shadowColor: '#020617',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.45,
+    shadowRadius: 20,
+    elevation: 5,
+  },
+  shadowCardHover: {
+    shadowColor: '#3B82F6',
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.24,
+    shadowRadius: 28,
+    elevation: 9,
+  },
 };
 
 export const SHADOWS = {
-  card: {
-    shadowColor: '#1D63ED',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.08,
-    shadowRadius: 24,
-    elevation: 4,
-  },
-  cardHover: {
-    shadowColor: '#1D63ED',
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.16,
-    shadowRadius: 32,
-    elevation: 8,
-  },
   buttonPrimary: {
     shadowColor: '#F97316',
     shadowOffset: { width: 0, height: 8 },
@@ -175,9 +176,9 @@ export const SHADOWS = {
     elevation: 6,
   },
   navbar: {
-    shadowColor: '#0A1E3F',
+    shadowColor: '#020617',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.18,
     shadowRadius: 18,
     elevation: 4,
   },

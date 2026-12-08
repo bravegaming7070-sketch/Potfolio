@@ -39,48 +39,16 @@ function TimelineCard({
   const { colors } = useTheme();
   const isFeaturedMarker = item.category === 'executive' || Boolean(item.isOrigin);
 
-  const getBadgeStyle = () => {
-    if (item.isOrigin) {
-      return {
-        bg: colors.goldBg,
-        border: colors.goldBorder,
-        text: colors.goldText,
-        icon: 'star' as const,
-      };
-    }
-    if (item.category === 'executive') {
-      return {
-        bg: colors.blueSoftBg,
-        border: colors.borderMedium,
-        text: colors.bluePrimary,
-        icon: 'shield' as const,
-      };
-    }
-    if (item.category === 'staff_manager') {
-      return {
-        bg: colors.emeraldBg,
-        border: colors.emeraldBorder,
-        text: colors.emeraldText,
-        icon: 'people-circle' as const,
-      };
-    }
-    if (item.category === 'general_manager') {
-      return {
-        bg: colors.cyanSoftBg,
-        border: colors.borderMedium,
-        text: colors.cyanSoftText,
-        icon: 'briefcase' as const,
-      };
-    }
-    return {
-      bg: colors.surfaceSoft,
-      border: colors.borderLight,
-      text: colors.textSecondary,
-      icon: 'people' as const,
-    };
-  };
+  const badgeIcon: keyof typeof Ionicons.glyphMap = item.isOrigin
+    ? 'star'
+    : item.category === 'executive'
+    ? 'shield'
+    : item.category === 'staff_manager'
+    ? 'people-circle'
+    : item.category === 'general_manager'
+    ? 'briefcase'
+    : 'people';
 
-  const badge = getBadgeStyle();
   const pulseScale = pulseAnim.interpolate({
     inputRange: [0, 1],
     outputRange: [1, 1.35],
@@ -92,7 +60,7 @@ function TimelineCard({
 
   return (
     <View style={styles.timelineItem}>
-      {/* Vertical Timeline Rail & Marker (from Sir_portfolio Timeline) */}
+      {/* Vertical Timeline Rail & Unified Blue Marker */}
       <View style={styles.railCol}>
         {!isLast ? (
           <View style={[styles.railLine, { backgroundColor: colors.borderMedium }]} />
@@ -104,7 +72,7 @@ function TimelineCard({
               style={[
                 styles.markerPulse,
                 {
-                  backgroundColor: item.isOrigin ? '#F59E0B' : colors.blueSky,
+                  backgroundColor: colors.blueSky,
                   opacity: pulseOpacity,
                   transform: [{ scale: pulseScale }],
                 },
@@ -115,53 +83,45 @@ function TimelineCard({
             style={[
               styles.markerDot,
               {
-                borderColor: item.isOrigin ? '#F59E0B' : colors.bluePrimary,
-                backgroundColor: isFeaturedMarker
-                  ? item.isOrigin
-                    ? '#F59E0B'
-                    : colors.bluePrimary
-                  : colors.canvas,
+                borderColor: colors.bluePrimary,
+                backgroundColor: isFeaturedMarker ? colors.bluePrimary : colors.surfaceSoft,
               },
             ]}
           />
         </View>
       </View>
 
-      {/* Timeline Content Card */}
+      {/* Unified Card Scheme */}
       <RevealOnScroll
         variant="fade-up"
         delay={Math.min(index * 45, 320)}
         style={styles.timelineCardWrap}
       >
-        <HoverCard
-          style={[
-            styles.expCard,
-            {
-              backgroundColor: item.isOrigin ? colors.originCardBg : colors.cardBg,
-              borderColor: item.isOrigin ? colors.goldBorder : colors.borderLight,
-            },
-          ]}
-          highlightBorder={item.isOrigin ? '#F59E0B' : colors.bluePrimary}
-        >
+        <HoverCard style={styles.expCard}>
           <View style={styles.expHeader}>
             <Text style={[styles.serverName, { color: colors.textPrimary }]}>{item.server}</Text>
             <View
               style={[
                 styles.tierBadge,
-                { backgroundColor: badge.bg, borderColor: badge.border },
+                {
+                  backgroundColor: colors.blueSoftBg,
+                  borderColor: colors.borderMedium,
+                },
               ]}
             >
-              <Ionicons name={badge.icon} size={11} color={badge.text} />
-              <Text style={[styles.tierText, { color: badge.text }]}>{item.tierLabel}</Text>
+              <Ionicons name={badgeIcon} size={11} color={colors.bluePrimary} />
+              <Text style={[styles.tierText, { color: colors.blueSoftText }]}>{item.tierLabel}</Text>
             </View>
           </View>
 
-          <Text style={[styles.roleTitle, { color: colors.blueSoftText }]}>{item.role}</Text>
+          <Text style={[styles.roleTitle, { color: colors.textSecondary }]}>{item.role}</Text>
 
           {item.note ? (
-            <View style={[styles.originNoteBox, { borderTopColor: colors.goldBorder }]}>
-              <Ionicons name="sparkles-outline" size={13} color={colors.goldText} />
-              <Text style={[styles.originNoteText, { color: colors.goldText }]}>{item.note}</Text>
+            <View style={[styles.originNoteBox, { borderTopColor: colors.borderLight }]}>
+              <Ionicons name="sparkles-outline" size={13} color={colors.blueSky} />
+              <Text style={[styles.originNoteText, { color: colors.blueSoftText }]}>
+                {item.note}
+              </Text>
             </View>
           ) : null}
         </HoverCard>
@@ -228,7 +188,7 @@ export function ExperienceSection() {
       style={[
         styles.section,
         {
-          backgroundColor: colors.canvas,
+          backgroundColor: colors.surfaceSoft,
           borderBottomColor: colors.borderLight,
           paddingVertical: isMobile ? SPACING.sectionVerticalMobile : SPACING.sectionVerticalDesktop,
           paddingHorizontal: isMobile ? SPACING.horizontalMobile : SPACING.horizontalDesktop,
@@ -239,7 +199,7 @@ export function ExperienceSection() {
         <SectionHeader
           eyebrow="My Resume"
           title="My Experience"
-          subtitle="16 servers managed — from Community Manager Assistant at MinePvP to Executive, General, and Staff Management."
+          subtitle="16 networks managed — from MinePvP to Executive, General, and Staff Management."
         />
 
         {/* Role Filter Bar */}
@@ -255,7 +215,7 @@ export function ExperienceSection() {
                   style={[
                     styles.filterPill,
                     {
-                      backgroundColor: active ? colors.buttonPrimary : colors.surfaceSoft,
+                      backgroundColor: active ? colors.buttonPrimary : colors.cardBg,
                       borderColor: active ? colors.buttonPrimary : colors.borderLight,
                     },
                     Platform.OS === 'web'
@@ -281,7 +241,7 @@ export function ExperienceSection() {
           </View>
         </RevealOnScroll>
 
-        {/* Animated Timeline Columns (from Sir_portfolio Resume) */}
+        {/* Animated Timeline Columns */}
         <Animated.View
           style={{
             opacity: filterTransition,
@@ -297,7 +257,6 @@ export function ExperienceSection() {
         >
           {showTwoColumns ? (
             <View style={styles.twoColTimeline}>
-              {/* Left Timeline: Executive, General & Staff Management */}
               <View style={styles.timelineColumn}>
                 <View style={styles.columnHeader}>
                   <View style={[styles.columnIconTile, { backgroundColor: colors.blueSoftBg }]}>
@@ -319,7 +278,6 @@ export function ExperienceSection() {
                 ))}
               </View>
 
-              {/* Right Timeline: Community Management & Origin */}
               <View style={styles.timelineColumn}>
                 <View style={styles.columnHeader}>
                   <View style={[styles.columnIconTile, { backgroundColor: colors.blueSoftBg }]}>
@@ -454,7 +412,6 @@ const styles = StyleSheet.create({
   },
   expCard: {
     borderRadius: 14,
-    borderWidth: 1.5,
     padding: 16,
   },
   expHeader: {

@@ -1,7 +1,6 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { SHADOWS } from '../theme/theme';
 import { useTheme } from './ThemeContext';
 
 interface ToastContextValue {
@@ -59,7 +58,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <Animated.View
               style={[
                 styles.toast,
-                SHADOWS.cardHover,
+                colors.shadowCardHover,
                 {
                   opacity: anim,
                   transform: [{ translateY }],

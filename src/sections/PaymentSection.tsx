@@ -2,9 +2,10 @@ import React from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PROFILE, SectionId } from '../data/portfolioData';
-import { SHADOWS, SPACING } from '../theme/theme';
+import { SPACING } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 import { ActionButton } from '../components/ActionButton';
+import { HoverCard } from '../components/HoverCard';
 import { RevealOnScroll } from '../components/RevealOnScroll';
 import { SectionHeader } from '../components/SectionHeader';
 
@@ -12,11 +13,10 @@ interface PaymentSectionProps {
   onNavigate: (id: SectionId) => void;
 }
 
-const INCLUDED_HIGHLIGHTS = [
-  'Daily / Weekly Keyalls, Events & Giveaways',
-  'Active Discord & In-Game Community Culture',
-  'Adjusted EU / NA Schedule (GMT +5)',
-  'Basic Config, Ideas & 55+ Verified Vouches',
+const ENGAGEMENT_TERMS = [
+  'Flexible monthly commitment scaled to your server',
+  'Direct crypto settlement with zero hidden fees',
+  'Fast onboarding for new launches or active networks',
 ];
 
 export function PaymentSection({ onNavigate }: PaymentSectionProps) {
@@ -30,7 +30,7 @@ export function PaymentSection({ onNavigate }: PaymentSectionProps) {
       style={[
         styles.section,
         {
-          backgroundColor: colors.surfaceSoft,
+          backgroundColor: colors.canvas,
           borderBottomColor: colors.borderLight,
           paddingVertical: isMobile ? SPACING.sectionVerticalMobile : SPACING.sectionVerticalDesktop,
           paddingHorizontal: isMobile ? SPACING.horizontalMobile : SPACING.horizontalDesktop,
@@ -41,22 +41,11 @@ export function PaymentSection({ onNavigate }: PaymentSectionProps) {
         <SectionHeader
           eyebrow="Payment & Rates"
           title="How much do I charge?"
-          subtitle="Transparent monthly pricing scaled around your server's size and daily workload."
+          subtitle="Transparent monthly pricing scaled around your server's size and workload."
         />
 
-        {/* Signature CallToAction Glowing Panel (from Sir_portfolio) */}
         <RevealOnScroll variant="zoom-in" delay={60}>
-          <View
-            style={[
-              styles.panel,
-              SHADOWS.cardHover,
-              {
-                backgroundColor: colors.cardBg,
-                borderColor: colors.borderMedium,
-              },
-            ]}
-          >
-            {/* Blurred Decorative Corner Glow */}
+          <HoverCard style={styles.panel}>
             <View
               pointerEvents="none"
               style={[styles.cornerGlow, { backgroundColor: colors.bluePrimary }]}
@@ -88,7 +77,7 @@ export function PaymentSection({ onNavigate }: PaymentSectionProps) {
                   <Text
                     style={[
                       styles.priceValue,
-                      { color: colors.bluePrimary },
+                      { color: colors.blueSky },
                       isMobile ? styles.priceValueMobile : undefined,
                     ]}
                   >
@@ -105,8 +94,8 @@ export function PaymentSection({ onNavigate }: PaymentSectionProps) {
                   style={[
                     styles.cryptoCard,
                     {
-                      backgroundColor: colors.surfaceSoft,
-                      borderColor: colors.borderMedium,
+                      backgroundColor: colors.cardInnerBg,
+                      borderColor: colors.borderLight,
                     },
                   ]}
                 >
@@ -124,22 +113,22 @@ export function PaymentSection({ onNavigate }: PaymentSectionProps) {
                   <View
                     style={[
                       styles.cryptoPill,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderMedium },
+                      { backgroundColor: colors.blueSoftBg, borderColor: colors.borderMedium },
                     ]}
                   >
-                    <Text style={[styles.cryptoPillText, { color: colors.bluePrimary }]}>
+                    <Text style={[styles.cryptoPillText, { color: colors.blueSoftText }]}>
                       Crypto Only
                     </Text>
                   </View>
                 </View>
               </View>
 
-              {/* Right Side: Let's Work Together CTA + Checklist */}
+              {/* Right Side: Engagement Terms + CTA */}
               <View
                 style={[
                   styles.ctaCol,
                   {
-                    backgroundColor: colors.surfaceSoft,
+                    backgroundColor: colors.cardInnerBg,
                     borderColor: colors.borderLight,
                   },
                   isWide ? styles.ctaColWide : styles.ctaColNarrow,
@@ -149,11 +138,11 @@ export function PaymentSection({ onNavigate }: PaymentSectionProps) {
                   Let&apos;s work together!
                 </Text>
                 <Text style={[styles.ctaSubtitle, { color: colors.textSecondary }]}>
-                  Have a Minecraft server or network ready to scale? Reach out anytime.
+                  Ready to bring structured management to your Minecraft network?
                 </Text>
 
                 <View style={styles.checklist}>
-                  {INCLUDED_HIGHLIGHTS.map((item) => (
+                  {ENGAGEMENT_TERMS.map((item) => (
                     <View key={item} style={styles.checkRow}>
                       <View style={[styles.checkIcon, { backgroundColor: colors.bluePrimary }]}>
                         <Ionicons name="checkmark" size={13} color={colors.white} />
@@ -179,7 +168,7 @@ export function PaymentSection({ onNavigate }: PaymentSectionProps) {
                 </View>
               </View>
             </View>
-          </View>
+          </HoverCard>
         </RevealOnScroll>
       </View>
     </View>
@@ -196,10 +185,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   panel: {
-    borderRadius: 24,
-    borderWidth: 1.5,
-    overflow: 'hidden',
-    position: 'relative',
+    borderRadius: 22,
   },
   cornerGlow: {
     position: 'absolute',
@@ -277,7 +263,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 14,
     borderRadius: 14,
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
   cryptoIcon: {
     width: 40,

@@ -12,9 +12,10 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AVATAR_SOURCE, HERO_STATS, PROFILE } from '../data/portfolioData';
-import { SHADOWS, SPACING } from '../theme/theme';
+import { SPACING } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 import { AnimatedCounter } from '../components/AnimatedCounter';
+import { HoverCard } from '../components/HoverCard';
 import { RevealOnScroll } from '../components/RevealOnScroll';
 import { SectionHeader } from '../components/SectionHeader';
 
@@ -27,35 +28,6 @@ export function SnapshotSection() {
 
   const [statsActive, setStatsActive] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
-
-  const getStatAccentStyle = (accent: 'blue' | 'emerald' | 'sky' | 'orange') => {
-    switch (accent) {
-      case 'emerald':
-        return {
-          bg: colors.emeraldBg,
-          border: colors.emeraldBorder,
-          numColor: colors.emeraldText,
-        };
-      case 'sky':
-        return {
-          bg: colors.cyanSoftBg,
-          border: colors.borderMedium,
-          numColor: colors.cyanSoftText,
-        };
-      case 'orange':
-        return {
-          bg: colors.buttonSecondaryBg,
-          border: colors.buttonSecondaryBorder,
-          numColor: colors.buttonSecondaryText,
-        };
-      default:
-        return {
-          bg: colors.blueSoftBg,
-          border: colors.borderMedium,
-          numColor: colors.bluePrimary,
-        };
-    }
-  };
 
   const cardBasis = isDesktop ? '23.2%' : isTablet ? '47.5%' : '100%';
 
@@ -75,7 +47,7 @@ export function SnapshotSection() {
         <SectionHeader
           eyebrow="Verified Metrics"
           title="Manager Snapshot"
-          subtitle="Verified vouches, zero de-vouches, and multi-network management track record."
+          subtitle="Verified vouches, zero de-vouches, and network track record."
         />
 
         <RevealOnScroll
@@ -83,16 +55,7 @@ export function SnapshotSection() {
           requireScroll
           onReveal={() => setStatsActive(true)}
         >
-          <View
-            style={[
-              styles.snapshotCard,
-              SHADOWS.cardHover,
-              {
-                backgroundColor: colors.cardBg,
-                borderColor: colors.borderMedium,
-              },
-            ]}
-          >
+          <HoverCard style={styles.snapshotCard}>
             <View style={styles.cardHeader}>
               <View style={[styles.avatarFrame, { borderColor: colors.bluePrimary }]}>
                 <Image
@@ -124,56 +87,53 @@ export function SnapshotSection() {
                 style={[
                   styles.replayBadge,
                   {
-                    backgroundColor: colors.emeraldBg,
-                    borderColor: colors.emeraldBorder,
+                    backgroundColor: colors.blueSoftBg,
+                    borderColor: colors.borderMedium,
                   },
                   Platform.OS === 'web'
                     ? ({ cursor: 'pointer' } as unknown as ViewStyle)
                     : undefined,
                 ]}
               >
-                <Ionicons name="refresh" size={13} color={colors.emeraldText} />
-                <Text style={[styles.verifiedText, { color: colors.emeraldText }]}>Trusted</Text>
+                <Ionicons name="refresh" size={13} color={colors.bluePrimary} />
+                <Text style={[styles.verifiedText, { color: colors.blueSoftText }]}>Trusted</Text>
               </Pressable>
             </View>
 
             <View style={styles.statsGrid}>
-              {HERO_STATS.map((stat, index) => {
-                const palette = getStatAccentStyle(stat.accent);
-                return (
-                  <View
-                    key={stat.id}
-                    style={[
-                      styles.statBox,
-                      {
-                        flexBasis: cardBasis,
-                        backgroundColor: palette.bg,
-                        borderColor: palette.border,
-                      },
-                    ]}
-                  >
-                    <View style={styles.statValueWrap}>
-                      <AnimatedCounter
-                        target={stat.targetNumber}
-                        suffix={stat.suffix}
-                        active={statsActive}
-                        delay={60 + index * 120}
-                        duration={1400}
-                        replayKey={replayKey}
-                        style={[styles.statNumber, { color: palette.numColor }]}
-                      />
-                    </View>
-                    <Text style={[styles.statLabel, { color: colors.textPrimary }]}>
-                      {stat.label}
-                    </Text>
-                    <Text style={[styles.statSublabel, { color: colors.textSecondary }]}>
-                      {stat.sublabel}
-                    </Text>
+              {HERO_STATS.map((stat, index) => (
+                <View
+                  key={stat.id}
+                  style={[
+                    styles.statBox,
+                    {
+                      flexBasis: cardBasis,
+                      backgroundColor: colors.cardInnerBg,
+                      borderColor: colors.borderLight,
+                    },
+                  ]}
+                >
+                  <View style={styles.statValueWrap}>
+                    <AnimatedCounter
+                      target={stat.targetNumber}
+                      suffix={stat.suffix}
+                      active={statsActive}
+                      delay={60 + index * 120}
+                      duration={1400}
+                      replayKey={replayKey}
+                      style={[styles.statNumber, { color: colors.blueSky }]}
+                    />
                   </View>
-                );
-              })}
+                  <Text style={[styles.statLabel, { color: colors.textPrimary }]}>
+                    {stat.label}
+                  </Text>
+                  <Text style={[styles.statSublabel, { color: colors.textSecondary }]}>
+                    {stat.sublabel}
+                  </Text>
+                </View>
+              ))}
             </View>
-          </View>
+          </HoverCard>
         </RevealOnScroll>
       </View>
     </View>
@@ -190,8 +150,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   snapshotCard: {
-    borderRadius: 22,
-    borderWidth: 1.5,
+    borderRadius: 20,
     padding: 24,
   },
   cardHeader: {
@@ -241,7 +200,7 @@ const styles = StyleSheet.create({
   },
   statBox: {
     flexGrow: 1,
-    borderRadius: 16,
+    borderRadius: 15,
     borderWidth: 1,
     padding: 18,
   },
