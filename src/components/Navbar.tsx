@@ -2,8 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
-  Image,
-  ImageStyle,
   Platform,
   Pressable,
   StyleSheet,
@@ -13,7 +11,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { AVATAR_SOURCE, NAV_ITEMS, PROFILE, SectionId } from '../data/portfolioData';
+import { NAV_ITEMS, SectionId } from '../data/portfolioData';
 import { SHADOWS, SPACING } from '../theme/theme';
 import { useTheme } from '../context/ThemeContext';
 import { ActionButton } from './ActionButton';
@@ -22,42 +20,21 @@ interface NavbarProps {
   activeSection: SectionId;
   scrollProgress: number;
   onNavigate: (sectionId: SectionId) => void;
-  onScrollTop: () => void;
 }
 
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
-export function Navbar({
-  activeSection,
-  scrollProgress,
-  onNavigate,
-  onScrollTop,
-}: NavbarProps) {
+export function Navbar({ activeSection, scrollProgress, onNavigate }: NavbarProps) {
   const { colors, isDark, toggleTheme } = useTheme();
   const { width } = useWindowDimensions();
   const isCompact = width < 920;
+  const isWideDesktop = width >= 1080;
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const pulseAnim = useRef(new Animated.Value(0.6)).current;
   const auroraAnim = useRef(new Animated.Value(0)).current;
   const isScrolled = scrollProgress > 0.008;
 
   useEffect(() => {
-    const pulseLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 1100,
-          useNativeDriver: USE_NATIVE_DRIVER,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 0.45,
-          duration: 1100,
-          useNativeDriver: USE_NATIVE_DRIVER,
-        }),
-      ])
-    );
-
     const auroraLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(auroraAnim, {
@@ -74,14 +51,9 @@ export function Navbar({
         }),
       ])
     );
-
-    pulseLoop.start();
     auroraLoop.start();
-    return () => {
-      pulseLoop.stop();
-      auroraLoop.stop();
-    };
-  }, [auroraAnim, pulseAnim]);
+    return () => auroraLoop.stop();
+  }, [auroraAnim]);
 
   const handleLinkPress = (id: SectionId) => {
     setMenuOpen(false);
@@ -90,28 +62,35 @@ export function Navbar({
 
   const auroraTranslateX = auroraAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [-140, 140],
+    outputRange: [-90, 90],
   });
 
+  const pillSurfaceStyle = {
+    backgroundColor: isDark
+      ? isScrolled
+        ? 'rgba(11, 24, 51, 0.56)'
+        : 'rgba(11, 24, 51, 0.34)'
+      : isScrolled
+      ? 'rgba(255, 255, 255, 0.68)'
+      : 'rgba(255, 255, 255, 0.46)',
+    borderColor: isDark ? 'rgba(148, 190, 255, 0.24)' : 'rgba(29, 99, 237, 0.2)',
+  };
+
+  const glassBlurStyle =
+    Platform.OS === 'web'
+      ? ({
+          backdropFilter: 'blur(16px) saturate(1.6)',
+          WebkitBackdropFilter: 'blur(16px) saturate(1.6)',
+        } as unknown as ViewStyle)
+      : undefined;
+
+  const activeItemLabel =
+    NAV_ITEMS.find((item) => item.id === activeSection)?.label ?? 'Menu';
+
   return (
-    <View
-      style={[
-        styles.wrapper,
-        isScrolled ? SHADOWS.navbar : undefined,
-        {
-          backgroundColor: colors.navbarBg,
-          borderBottomColor: isScrolled ? colors.borderLight : 'transparent',
-        },
-        Platform.OS === 'web'
-          ? ({
-              backdropFilter: 'blur(18px) saturate(1.6)',
-              WebkitBackdropFilter: 'blur(18px) saturate(1.6)',
-            } as unknown as ViewStyle)
-          : undefined,
-      ]}
-    >
-      {/* Top Scroll Progress Bar */}
-      <View style={[styles.progressTrack, { backgroundColor: colors.surfaceTint }]}>
+    <View style={styles.wrapper} pointerEvents="box-none">
+      {/* Subtle Top Scroll Progress Line */}
+      <View style={styles.progressTrack} pointerEvents="none">
         <View
           style={[
             styles.progressFill,
@@ -123,206 +102,190 @@ export function Navbar({
         />
       </View>
 
-      <View style={styles.inner}>
-        {/* Brand Identity with Avatar + Glowing Dot */}
-        <Pressable
-          onPress={onScrollTop}
-          accessibilityRole="button"
-          accessibilityLabel="_IDK Home"
-          style={[
-            styles.brandButton,
-            Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : undefined,
-          ]}
-        >
-          <View style={[styles.avatarWrap, { borderColor: colors.bluePrimary }]}>
-            <Image
-              source={AVATAR_SOURCE}
-              style={[
-                styles.avatarImg,
-                Platform.OS === 'web'
-                  ? ({ imageRendering: 'pixelated' } as unknown as ImageStyle)
-                  : undefined,
-              ]}
-            />
-          </View>
-          <View>
-            <View style={styles.brandTitleRow}>
-              <Text style={[styles.brandName, { color: colors.textPrimary }]}>
-                {PROFILE.handle}
-                <Text style={{ color: colors.blueSky }}>.</Text>
-              </Text>
-              <Animated.View
-                style={[
-                  styles.onlineDot,
-                  { opacity: pulseAnim, backgroundColor: colors.emeraldDot },
-                ]}
-              />
-            </View>
-            <Text style={[styles.brandTag, { color: colors.textMuted }]}>
-              Community Manager
-            </Text>
-          </View>
-        </Pressable>
-
-        {/* Desktop Links + Dark Theme Toggle + Hire Me */}
+      <View style={styles.inner} pointerEvents="box-none">
         {!isCompact ? (
-          <View style={styles.navRight}>
-            <View style={styles.linksRow}>
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeSection === item.id;
-                return (
-                  <Pressable
-                    key={item.id}
-                    onPress={() => handleLinkPress(item.id)}
-                    accessibilityRole="button"
-                    style={[
-                      styles.navLink,
-                      Platform.OS === 'web'
-                        ? ({
-                            cursor: 'pointer',
-                            transitionProperty: 'color',
-                            transitionDuration: '160ms',
-                          } as unknown as ViewStyle)
-                        : undefined,
-                    ]}
-                  >
-                    <Text
+          <>
+            {/* Invisible spacer to keep the nav pill centered on wide screens */}
+            {isWideDesktop ? <View style={styles.leftSpacer} pointerEvents="none" /> : null}
+
+            {/* Centered Transparent Pill Navbar */}
+            <View
+              style={[
+                styles.navPill,
+                isScrolled ? SHADOWS.navbar : undefined,
+                pillSurfaceStyle,
+                glassBlurStyle,
+              ]}
+            >
+              <View style={styles.linksRow}>
+                {NAV_ITEMS.map((item) => {
+                  const isActive = activeSection === item.id;
+                  return (
+                    <Pressable
+                      key={item.id}
+                      onPress={() => handleLinkPress(item.id)}
+                      accessibilityRole="button"
                       style={[
-                        styles.navLinkText,
-                        { color: isActive ? colors.blueSky : colors.textSecondary },
-                        isActive ? styles.navLinkTextActive : undefined,
+                        styles.navLink,
+                        isActive ? { backgroundColor: colors.blueSoftBg } : undefined,
+                        Platform.OS === 'web'
+                          ? ({
+                              cursor: 'pointer',
+                              transitionProperty: 'background-color, color',
+                              transitionDuration: '160ms',
+                            } as unknown as ViewStyle)
+                          : undefined,
                       ]}
                     >
-                      {item.label}
-                    </Text>
-                    <View
-                      style={[
-                        styles.navUnderline,
-                        {
-                          backgroundColor: colors.bluePrimary,
-                          opacity: isActive ? 1 : 0,
-                          transform: [{ scaleX: isActive ? 1 : 0.2 }],
-                        },
-                      ]}
-                    />
-                  </Pressable>
-                );
-              })}
+                      <Text
+                        style={[
+                          styles.navLinkText,
+                          { color: isActive ? colors.blueSky : colors.textSecondary },
+                          isActive ? styles.navLinkTextActive : undefined,
+                        ]}
+                      >
+                        {item.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              {isScrolled ? (
+                <View style={styles.auroraTrack} pointerEvents="none">
+                  <Animated.View
+                    style={[
+                      styles.auroraBeam,
+                      {
+                        backgroundColor: colors.blueSky,
+                        transform: [{ translateX: auroraTranslateX }],
+                      },
+                    ]}
+                  />
+                </View>
+              ) : null}
             </View>
 
-            <View style={styles.ctaCluster}>
+            {/* Separate Dark Toggle + Hire Me Button Cluster */}
+            <View
+              style={[styles.rightCluster, isWideDesktop ? styles.rightFlex : undefined]}
+              pointerEvents="box-none"
+            >
+              <View style={styles.ctaCluster}>
+                <Pressable
+                  onPress={toggleTheme}
+                  accessibilityRole="button"
+                  accessibilityLabel={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+                  style={[
+                    styles.themeButton,
+                    {
+                      backgroundColor: colors.toggleBg,
+                      borderColor: colors.toggleBorder,
+                    },
+                    Platform.OS === 'web'
+                      ? ({
+                          cursor: 'pointer',
+                          transitionProperty: 'background-color, border-color',
+                          transitionDuration: '180ms',
+                        } as unknown as ViewStyle)
+                      : undefined,
+                  ]}
+                >
+                  <Ionicons
+                    name={isDark ? 'sunny' : 'moon'}
+                    size={16}
+                    color={isDark ? '#FBBF24' : colors.bluePrimary}
+                  />
+                  <Text style={[styles.themeButtonText, { color: colors.toggleText }]}>
+                    {isDark ? 'Light' : 'Dark'}
+                  </Text>
+                </Pressable>
+
+                <ActionButton
+                  label="Hire Me"
+                  iconName="flash-outline"
+                  compact
+                  onPress={() => handleLinkPress('contact')}
+                />
+              </View>
+            </View>
+          </>
+        ) : (
+          <>
+            {/* Mobile: Transparent Menu Pill + Separate Dark Toggle & Hire Me */}
+            <Pressable
+              onPress={() => setMenuOpen((prev) => !prev)}
+              accessibilityRole="button"
+              accessibilityLabel="Toggle navigation menu"
+              style={[
+                styles.mobileMenuPill,
+                SHADOWS.navbar,
+                pillSurfaceStyle,
+                glassBlurStyle,
+                Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : undefined,
+              ]}
+            >
+              <Ionicons
+                name={menuOpen ? 'close' : 'menu'}
+                size={19}
+                color={colors.textPrimary}
+              />
+              <Text style={[styles.mobileMenuPillText, { color: colors.textPrimary }]}>
+                {activeItemLabel}
+              </Text>
+              <Ionicons
+                name={menuOpen ? 'chevron-up' : 'chevron-down'}
+                size={14}
+                color={colors.textMuted}
+              />
+            </Pressable>
+
+            <View style={styles.mobileRight}>
               <Pressable
                 onPress={toggleTheme}
                 accessibilityRole="button"
                 accessibilityLabel={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
                 style={[
-                  styles.themeButton,
+                  styles.themeIconOnly,
                   {
                     backgroundColor: colors.toggleBg,
                     borderColor: colors.toggleBorder,
                   },
                   Platform.OS === 'web'
-                    ? ({
-                        cursor: 'pointer',
-                        transitionProperty: 'background-color, border-color',
-                        transitionDuration: '180ms',
-                      } as unknown as ViewStyle)
+                    ? ({ cursor: 'pointer' } as unknown as ViewStyle)
                     : undefined,
                 ]}
               >
                 <Ionicons
                   name={isDark ? 'sunny' : 'moon'}
-                  size={16}
+                  size={17}
                   color={isDark ? '#FBBF24' : colors.bluePrimary}
                 />
-                <Text style={[styles.themeButtonText, { color: colors.toggleText }]}>
-                  {isDark ? 'Light' : 'Dark'}
-                </Text>
               </Pressable>
 
               <ActionButton
                 label="Hire Me"
-                iconName="flash-outline"
                 compact
                 onPress={() => handleLinkPress('contact')}
               />
             </View>
-          </View>
-        ) : (
-          <View style={styles.mobileRight}>
-            <Pressable
-              onPress={toggleTheme}
-              accessibilityRole="button"
-              accessibilityLabel={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              style={[
-                styles.themeIconOnly,
-                {
-                  backgroundColor: colors.toggleBg,
-                  borderColor: colors.toggleBorder,
-                },
-                Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : undefined,
-              ]}
-            >
-              <Ionicons
-                name={isDark ? 'sunny' : 'moon'}
-                size={17}
-                color={isDark ? '#FBBF24' : colors.bluePrimary}
-              />
-            </Pressable>
-
-            <ActionButton
-              label="Hire Me"
-              compact
-              onPress={() => handleLinkPress('contact')}
-            />
-
-            <Pressable
-              onPress={() => setMenuOpen((prev) => !prev)}
-              accessibilityRole="button"
-              style={[
-                styles.menuToggle,
-                {
-                  borderColor: colors.borderLight,
-                  backgroundColor: colors.surfaceSoft,
-                },
-                Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : undefined,
-              ]}
-              accessibilityLabel="Toggle navigation menu"
-            >
-              <Ionicons
-                name={menuOpen ? 'close' : 'menu'}
-                size={22}
-                color={colors.textPrimary}
-              />
-            </Pressable>
-          </View>
+          </>
         )}
       </View>
-
-      {/* Signature Aurora Light Bar when Scrolled (from Sir_portfolio) */}
-      {isScrolled ? (
-        <View style={styles.auroraTrack} pointerEvents="none">
-          <Animated.View
-            style={[
-              styles.auroraBeam,
-              {
-                backgroundColor: colors.blueSky,
-                transform: [{ translateX: auroraTranslateX }],
-              },
-            ]}
-          />
-        </View>
-      ) : null}
 
       {/* Mobile Dropdown Drawer */}
       {isCompact && menuOpen ? (
         <View
           style={[
             styles.mobileDrawer,
+            SHADOWS.cardHover,
             {
-              borderTopColor: colors.borderLight,
-              backgroundColor: colors.cardBg,
+              borderColor: colors.borderMedium,
+              backgroundColor: isDark
+                ? 'rgba(11, 24, 51, 0.92)'
+                : 'rgba(255, 255, 255, 0.94)',
             },
+            glassBlurStyle,
           ]}
         >
           {NAV_ITEMS.map((item) => {
@@ -361,109 +324,86 @@ export function Navbar({
 
 const styles = StyleSheet.create({
   wrapper: {
-    borderBottomWidth: 1,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
     zIndex: 50,
-    position: 'relative',
-    overflow: 'visible',
+    backgroundColor: 'transparent',
   },
   progressTrack: {
-    height: 3,
+    height: 2.5,
     width: '100%',
+    backgroundColor: 'transparent',
   },
   progressFill: {
     height: '100%',
-  },
-  auroraTrack: {
-    position: 'absolute',
-    bottom: -1,
-    left: 0,
-    right: 0,
-    height: 2,
-    overflow: 'hidden',
-    alignItems: 'center',
-  },
-  auroraBeam: {
-    width: '48%',
-    height: 2,
-    opacity: 0.75,
-    borderRadius: 2,
   },
   inner: {
     width: '100%',
     maxWidth: SPACING.maxContentWidth + 64,
     alignSelf: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 11,
+    paddingTop: 12,
+    paddingBottom: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
-  },
-  brandButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  avatarWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 11,
-    borderWidth: 2,
-    overflow: 'hidden',
-  },
-  avatarImg: {
-    width: '100%',
-    height: '100%',
-  },
-  brandTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  brandName: {
-    fontSize: 19,
-    fontWeight: '800',
-    letterSpacing: -0.4,
-  },
-  onlineDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  brandTag: {
-    fontSize: 11.5,
-    fontWeight: '600',
-  },
-  navRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 14,
+  },
+  leftSpacer: {
+    flex: 1,
+  },
+  navPill: {
+    borderRadius: 999,
+    borderWidth: 1.5,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    position: 'relative',
+    overflow: 'hidden',
   },
   linksRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
+    gap: 4,
   },
   navLink: {
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    position: 'relative',
+    paddingHorizontal: 14,
+    paddingVertical: 7.5,
+    borderRadius: 999,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   navLinkText: {
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: '600',
   },
   navLinkTextActive: {
     fontWeight: '700',
   },
-  navUnderline: {
+  auroraTrack: {
     position: 'absolute',
-    bottom: 2,
-    left: 10,
-    right: 10,
-    height: 2,
+    bottom: 0,
+    left: 20,
+    right: 20,
+    height: 1.5,
+    overflow: 'hidden',
+    alignItems: 'center',
+  },
+  auroraBeam: {
+    width: '45%',
+    height: 1.5,
+    opacity: 0.7,
     borderRadius: 2,
+  },
+  rightCluster: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  rightFlex: {
+    flex: 1,
   },
   ctaCluster: {
     flexDirection: 'row',
@@ -483,6 +423,19 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
   },
+  mobileMenuPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1.5,
+  },
+  mobileMenuPillText: {
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
   mobileRight: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -496,28 +449,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  menuToggle: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   mobileDrawer: {
-    paddingHorizontal: 20,
-    paddingBottom: 14,
-    paddingTop: 6,
-    borderTopWidth: 1,
-    gap: 6,
+    marginHorizontal: 20,
+    marginTop: 4,
+    padding: 10,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    gap: 4,
   },
   mobileLink: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 11,
-    paddingHorizontal: 12,
-    borderRadius: 10,
+    paddingHorizontal: 14,
+    borderRadius: 12,
   },
   mobileLinkText: {
     fontSize: 15,

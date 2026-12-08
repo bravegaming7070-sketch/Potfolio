@@ -459,13 +459,13 @@ const styles = StyleSheet.create({
   section: {
     borderBottomWidth: 1,
     overflow: 'hidden',
-    paddingTop: 34,
-    paddingBottom: 38,
+    paddingTop: 94,
+    paddingBottom: 42,
     justifyContent: 'center',
     position: 'relative',
   },
   sectionDesktopMinHeight: {
-    minHeight: 740,
+    minHeight: 790,
   },
   bgGrid: {
     position: 'absolute',

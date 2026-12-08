@@ -78,7 +78,7 @@ function PortfolioContent() {
     const targetY = sectionPositions.current[sectionId];
     if (typeof targetY === 'number' && scrollViewRef.current) {
       scrollViewRef.current.scrollTo({
-        y: Math.max(0, targetY - 6),
+        y: Math.max(0, targetY - 80),
         animated: true,
       });
       setActiveSection(sectionId);
@@ -87,7 +87,7 @@ function PortfolioContent() {
 
   const handleScrollToSnapshot = useCallback(() => {
     scrollViewRef.current?.scrollTo({
-      y: Math.max(0, snapshotYRef.current - 6),
+      y: Math.max(0, snapshotYRef.current - 80),
       animated: true,
     });
   }, []);
@@ -129,12 +129,6 @@ function PortfolioContent() {
     <SafeAreaView style={[styles.root, { backgroundColor: colors.canvas }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Preloader />
-      <Navbar
-        activeSection={activeSection}
-        scrollProgress={scrollProgress}
-        onNavigate={handleNavigate}
-        onScrollTop={handleScrollTop}
-      />
       <ScrollView
         ref={scrollViewRef}
         style={styles.scrollView}
@@ -180,6 +174,12 @@ function PortfolioContent() {
 
         <Footer onNavigate={handleNavigate} onScrollTop={handleScrollTop} />
       </ScrollView>
+
+      <Navbar
+        activeSection={activeSection}
+        scrollProgress={scrollProgress}
+        onNavigate={handleNavigate}
+      />
 
       {/* Floating Back-to-Top Action */}
       <Animated.View
