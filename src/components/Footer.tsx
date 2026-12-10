@@ -66,7 +66,7 @@ export function Footer({ onNavigate, onScrollTop }: FooterProps) {
                 <Text style={{ color: colors.blueSky }}>.</Text>
               </Text>
               <Text style={[styles.brandHeadline, { color: colors.textSecondary }]}>
-                Minecraft Community &amp; Executive Manager
+                Minecraft Community Manager &amp; Executive
               </Text>
             </View>
           </Pressable>

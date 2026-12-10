@@ -41,7 +41,7 @@ export interface StatHighlight {
 export const AVATAR_SOURCE = require('../../assets/avatar.png');
 
 export const PROFILE = {
-  handle: '_IDK',
+  handle: 'IDKIsKewl',
   age: 16,
   country: 'Pakistan',
   timezone: 'GMT +5',
@@ -49,14 +49,14 @@ export const PROFILE = {
   specialty: 'Community Management',
   roles: [
     'Community Manager',
-    'Executive Manager',
+    'Executive',
     'Staff Manager',
     'General Manager',
     'Minecraft Network Lead',
   ] as const,
   minecraftYears: '3 Years',
   managementYears: '2 Years',
-  vouchesCount: 55,
+  vouchesCount: 58,
   vouchPlatforms: 'OwnersUnited & OwnersAlliance',
   devouchesCount: 0,
   discordUsername: 'idkkiscool',
@@ -70,7 +70,7 @@ export const PROFILE = {
 export const HERO_STATS: StatHighlight[] = [
   {
     id: 'vouches',
-    targetNumber: 55,
+    targetNumber: 58,
     suffix: '+',
     label: 'Verified Vouches',
     sublabel: 'OwnersUnited & OwnersAlliance',
@@ -174,7 +174,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     server: 'TikBlock',
     role: 'Executive / Community & Staff Manager',
     category: 'executive',
-    tierLabel: 'Executive & Staff',
+    tierLabel: 'Executive & Staff Manager',
   },
   {
     id: 'minefloat',
@@ -216,7 +216,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     server: 'PixieSMP',
     role: 'Executive / Community & General Manager',
     category: 'executive',
-    tierLabel: 'Executive & General',
+    tierLabel: 'Executive & General Manager',
   },
   {
     id: 'junglemc',
@@ -230,7 +230,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     server: 'VillagerSMP',
     role: 'General Manager / Community Manager',
     category: 'general_manager',
-    tierLabel: 'General & Community',
+    tierLabel: 'General & Community Manager',
   },
   {
     id: 'flexmc',

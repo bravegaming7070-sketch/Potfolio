@@ -1,4 +1,4 @@
-# _IDK — Minecraft Community Manager Portfolio
+# IDKIsKewl — Minecraft Community Manager Portfolio
 
 Front-end portfolio built with **React Native Web (Expo + TypeScript)**.
 

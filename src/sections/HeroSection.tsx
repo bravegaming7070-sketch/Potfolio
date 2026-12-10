@@ -215,7 +215,8 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
                   isMobile ? styles.heroHandleMobile : undefined,
                 ]}
               >
-                _IDK<Text style={{ color: colors.bluePrimary }}>.</Text>
+                {PROFILE.handle}
+                <Text style={{ color: colors.bluePrimary }}>.</Text>
               </Text>
             </RevealOnScroll>
 
@@ -281,7 +282,7 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
                   <Pressable
                     onPress={() => onNavigate('contact')}
                     accessibilityRole="button"
-                    accessibilityLabel="Email _IDK"
+                    accessibilityLabel={`Email ${PROFILE.handle}`}
                     style={[
                       styles.socialCircle,
                       colors.shadowCard,
@@ -336,7 +337,7 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
                 >
                   <Image
                     source={AVATAR_SOURCE}
-                    accessibilityLabel="_IDK Minecraft pixel character portrait"
+                    accessibilityLabel={`${PROFILE.handle} Minecraft pixel character portrait`}
                     style={[
                       styles.portraitImage,
                       Platform.OS === 'web'
@@ -371,7 +372,7 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
                     </View>
                     <View>
                       <Text style={[styles.chipPrimary, { color: colors.textPrimary }]}>
-                        55+ Vouches
+                        {PROFILE.vouchesCount}+ Vouches
                       </Text>
                       <Text style={[styles.chipSecondary, { color: colors.textMuted }]}>
                         0 De-vouches • Verified

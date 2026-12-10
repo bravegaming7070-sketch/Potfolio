@@ -60,7 +60,7 @@ export function ContactSection() {
   const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [emailSubject, setEmailSubject] = useState('Community Management Inquiry');
   const [emailBody, setEmailBody] = useState(
-    'Hi _IDK,\n\nI would like to discuss Community Management for our Minecraft server.\n\nServer Name:\nRole Needed:'
+    `Hi ${PROFILE.handle},\n\nI would like to discuss Community Management for our Minecraft server.\n\nServer Name:\nRole Needed:`
   );
 
   const handleCopy = async (key: string, value: string, label: string) => {

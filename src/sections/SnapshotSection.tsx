@@ -60,7 +60,7 @@ export function SnapshotSection() {
               <View style={[styles.avatarFrame, { borderColor: colors.bluePrimary }]}>
                 <Image
                   source={AVATAR_SOURCE}
-                  accessibilityLabel="_IDK snapshot avatar"
+                  accessibilityLabel={`${PROFILE.handle} snapshot avatar`}
                   style={[
                     styles.avatarImage,
                     Platform.OS === 'web'

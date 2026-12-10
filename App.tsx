@@ -56,10 +56,10 @@ function PortfolioContent() {
 
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
-      document.title = '_IDK | Minecraft Community Manager Portfolio';
+      document.title = 'IDKIsKewl | Minecraft Community Manager Portfolio';
       upsertMetaTag(
         'description',
-        '_IDK — 16-year-old Minecraft Community & Executive Manager (GMT +5, EU/NA adjusted). 3 years in Minecraft, 2 years in Community Management, 55+ vouches with 0 de-vouches across 16+ servers.'
+        'IDKIsKewl — 16-year-old Minecraft Community Manager & Executive (GMT +5, EU/NA adjusted). 3 years in Minecraft, 2 years in Community Management, 58+ vouches with 0 de-vouches across 16+ servers.'
       );
       upsertMetaTag('theme-color', isDark ? '#060F22' : '#1D63ED');
     }
