@@ -33,6 +33,7 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
   const { width } = useWindowDimensions();
   const isWide = width >= 900;
   const isMobile = width < 560;
+  const isSmallPhone = width < 430;
 
   const currentRole = useTypewriter(PROFILE.roles);
 
@@ -40,9 +41,10 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
   const chip2Float = useRef(new Animated.Value(0)).current;
   const cursorAnim = useRef(new Animated.Value(1)).current;
   const cueBounce = useRef(new Animated.Value(0)).current;
-  const blob1Anim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    if (Platform.OS === 'web') return;
+
     const c1 = Animated.loop(
       Animated.sequence([
         Animated.timing(chip1Float, {
@@ -109,43 +111,22 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
       ])
     );
 
-    const blobLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(blob1Anim, {
-          toValue: 1,
-          duration: 7000,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: USE_NATIVE_DRIVER,
-        }),
-        Animated.timing(blob1Anim, {
-          toValue: 0,
-          duration: 7000,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: USE_NATIVE_DRIVER,
-        }),
-      ])
-    );
-
     c1.start();
     c2.start();
     cursorLoop.start();
     cueLoop.start();
-    blobLoop.start();
 
     return () => {
       c1.stop();
       c2.stop();
       cursorLoop.stop();
       cueLoop.stop();
-      blobLoop.stop();
     };
-  }, [blob1Anim, chip1Float, chip2Float, cueBounce, cursorAnim]);
+  }, [chip1Float, chip2Float, cueBounce, cursorAnim]);
 
   const chip1Y = chip1Float.interpolate({ inputRange: [0, 1], outputRange: [0, -8] });
   const chip2Y = chip2Float.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] });
   const cueY = cueBounce.interpolate({ inputRange: [0, 1], outputRange: [0, 6] });
-  const blobX = blob1Anim.interpolate({ inputRange: [0, 1], outputRange: [0, 36] });
-  const blobY = blob1Anim.interpolate({ inputRange: [0, 1], outputRange: [0, 24] });
 
   return (
     <View
@@ -153,12 +134,14 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
         styles.section,
         isWide ? styles.sectionDesktopMinHeight : undefined,
         {
+          paddingTop: isMobile ? 84 : 94,
+          paddingBottom: isMobile ? 32 : 42,
           backgroundColor: colors.surfaceSoft,
           borderBottomColor: colors.borderLight,
         },
       ]}
     >
-      {/* Subtle Grid + Drifting Glow Blobs */}
+      {/* Subtle Grid + Ambient Glow Layers (static GPU layers, zero JS loops) */}
       {Platform.OS === 'web' ? (
         <View
           pointerEvents="none"
@@ -166,21 +149,20 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
             styles.bgGrid,
             {
               backgroundImage: isDark
-                ? 'linear-gradient(to right, rgba(96, 165, 250, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(96, 165, 250, 0.06) 1px, transparent 1px)'
-                : 'linear-gradient(to right, rgba(29, 99, 237, 0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(29, 99, 237, 0.055) 1px, transparent 1px)',
+                ? 'linear-gradient(to right, rgba(96, 165, 250, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(96, 165, 250, 0.05) 1px, transparent 1px)'
+                : 'linear-gradient(to right, rgba(29, 99, 237, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(29, 99, 237, 0.05) 1px, transparent 1px)',
               backgroundSize: '48px 48px',
             } as unknown as ViewStyle,
           ]}
         />
       ) : null}
 
-      <Animated.View
+      <View
         pointerEvents="none"
         style={[
           styles.glowTopLeft,
           {
-            backgroundColor: isDark ? 'rgba(37, 99, 235, 0.16)' : 'rgba(29, 99, 237, 0.09)',
-            transform: [{ translateX: blobX }, { translateY: blobY }],
+            backgroundColor: isDark ? 'rgba(37, 99, 235, 0.14)' : 'rgba(29, 99, 237, 0.08)',
           },
         ]}
       />
@@ -189,7 +171,7 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
         style={[
           styles.glowBottomRight,
           {
-            backgroundColor: isDark ? 'rgba(56, 189, 248, 0.12)' : 'rgba(14, 165, 233, 0.09)',
+            backgroundColor: isDark ? 'rgba(56, 189, 248, 0.1)' : 'rgba(14, 165, 233, 0.08)',
           },
         ]}
       />
@@ -203,16 +185,17 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
         <View style={[styles.heroGrid, isWide ? styles.rowWide : styles.colReverse]}>
           {/* Left Column: Intro + Typewriter + Concise Tagline + Actions */}
           <View style={isWide ? styles.leftCol : styles.fullCol}>
-            <RevealOnScroll immediate variant="fade-up" delay={40}>
+            <RevealOnScroll immediate variant="fade-up" delay={30}>
               <Text style={[styles.eyebrow, { color: colors.blueSky }]}>Hello, I am</Text>
             </RevealOnScroll>
 
-            <RevealOnScroll immediate variant="fade-up" delay={110}>
+            <RevealOnScroll immediate variant="fade-up" delay={80}>
               <Text
                 style={[
                   styles.heroHandle,
                   { color: colors.textPrimary },
                   isMobile ? styles.heroHandleMobile : undefined,
+                  isSmallPhone ? styles.heroHandleSmall : undefined,
                 ]}
               >
                 {PROFILE.handle}
@@ -220,28 +203,42 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
               </Text>
             </RevealOnScroll>
 
-            <RevealOnScroll immediate variant="fade-up" delay={180}>
+            <RevealOnScroll immediate variant="fade-up" delay={130}>
               <View style={styles.typewriterRow}>
-                <Text style={[styles.typewriterText, { color: colors.blueBright }]}>
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.typewriterText,
+                    isSmallPhone ? styles.typewriterSmall : undefined,
+                    { color: colors.blueBright },
+                  ]}
+                >
                   {currentRole}
                 </Text>
-                <Animated.View
-                  style={[
-                    styles.cursor,
-                    { backgroundColor: colors.blueSky, opacity: cursorAnim },
-                  ]}
-                />
+                {Platform.OS === 'web' ? (
+                  <View
+                    dataSet={{ anim: 'cursor-blink' }}
+                    style={[styles.cursor, { backgroundColor: colors.blueSky }]}
+                  />
+                ) : (
+                  <Animated.View
+                    style={[
+                      styles.cursor,
+                      { backgroundColor: colors.blueSky, opacity: cursorAnim },
+                    ]}
+                  />
+                )}
               </View>
             </RevealOnScroll>
 
-            <RevealOnScroll immediate variant="fade-up" delay={240}>
+            <RevealOnScroll immediate variant="fade-up" delay={180}>
               <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
                 Helping Minecraft networks build active, organized, and lasting player communities
                 across EU &amp; NA timezones.
               </Text>
             </RevealOnScroll>
 
-            <RevealOnScroll immediate variant="fade-up" delay={300}>
+            <RevealOnScroll immediate variant="fade-up" delay={230}>
               <View style={styles.actionsBlock}>
                 <View style={styles.ctaRow}>
                   <ActionButton
@@ -302,9 +299,9 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
             </RevealOnScroll>
           </View>
 
-          {/* Right Column: HeroPortrait Frame + Unified Blue Floating Chips */}
+          {/* Right Column: HeroPortrait Frame + GPU CSS Floating Chips */}
           <View style={isWide ? styles.rightCol : styles.portraitMobileWrap}>
-            <RevealOnScroll immediate variant="zoom-in" delay={140}>
+            <RevealOnScroll immediate variant="zoom-in" delay={100}>
               <View
                 style={[
                   styles.portraitRoot,
@@ -348,71 +345,123 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
                 </View>
 
                 {isWide ? (
-                  <Animated.View
-                    pointerEvents="none"
-                    style={[
-                      styles.chip,
-                      styles.chip1,
-                      colors.shadowCard,
-                      {
-                        backgroundColor: colors.navbarBg,
-                        borderColor: colors.borderMedium,
-                        transform: [{ translateY: chip1Y }],
-                      },
-                      Platform.OS === 'web'
-                        ? ({
+                  Platform.OS === 'web' ? (
+                    <>
+                      <View
+                        pointerEvents="none"
+                        dataSet={{ anim: 'float-a', glass: 'true' }}
+                        style={[
+                          styles.chip,
+                          styles.chip1,
+                          colors.shadowCard,
+                          {
+                            backgroundColor: colors.navbarBg,
+                            borderColor: colors.borderMedium,
+                          },
+                          ({
                             backdropFilter: 'blur(12px)',
                             WebkitBackdropFilter: 'blur(12px)',
-                          } as unknown as ViewStyle)
-                        : undefined,
-                    ]}
-                  >
-                    <View style={[styles.chipIconTile, { backgroundColor: colors.blueSoftBg }]}>
-                      <Ionicons name="shield-checkmark" size={18} color={colors.bluePrimary} />
-                    </View>
-                    <View>
-                      <Text style={[styles.chipPrimary, { color: colors.textPrimary }]}>
-                        {PROFILE.vouchesCount}+ Vouches
-                      </Text>
-                      <Text style={[styles.chipSecondary, { color: colors.textMuted }]}>
-                        0 De-vouches • Verified
-                      </Text>
-                    </View>
-                  </Animated.View>
-                ) : null}
+                          } as unknown as ViewStyle),
+                        ]}
+                      >
+                        <View style={[styles.chipIconTile, { backgroundColor: colors.blueSoftBg }]}>
+                          <Ionicons name="shield-checkmark" size={18} color={colors.bluePrimary} />
+                        </View>
+                        <View>
+                          <Text style={[styles.chipPrimary, { color: colors.textPrimary }]}>
+                            {PROFILE.vouchesCount}+ Vouches
+                          </Text>
+                          <Text style={[styles.chipSecondary, { color: colors.textMuted }]}>
+                            0 De-vouches • Verified
+                          </Text>
+                        </View>
+                      </View>
 
-                {isWide ? (
-                  <Animated.View
-                    pointerEvents="none"
-                    style={[
-                      styles.chip,
-                      styles.chip2,
-                      colors.shadowCard,
-                      {
-                        backgroundColor: colors.navbarBg,
-                        borderColor: colors.borderMedium,
-                        transform: [{ translateY: chip2Y }],
-                      },
-                      Platform.OS === 'web'
-                        ? ({
+                      <View
+                        pointerEvents="none"
+                        dataSet={{ anim: 'float-b', glass: 'true' }}
+                        style={[
+                          styles.chip,
+                          styles.chip2,
+                          colors.shadowCard,
+                          {
+                            backgroundColor: colors.navbarBg,
+                            borderColor: colors.borderMedium,
+                          },
+                          ({
                             backdropFilter: 'blur(12px)',
                             WebkitBackdropFilter: 'blur(12px)',
-                          } as unknown as ViewStyle)
-                        : undefined,
-                    ]}
-                  >
-                    <View style={[styles.chipIconTile, { backgroundColor: colors.blueSoftBg }]}>
-                      <Ionicons name="location" size={18} color={colors.bluePrimary} />
-                    </View>
-                    <View>
-                      <Text style={[styles.chipPrimary, { color: colors.textPrimary }]}>
-                        Pakistan • GMT +5
-                      </Text>
-                      <Text style={[styles.chipSecondary, { color: colors.textMuted }]}>
-                        EU / NA Adjusted Hours
-                      </Text>
-                    </View>
-                  </Animated.View>
+                          } as unknown as ViewStyle),
+                        ]}
+                      >
+                        <View style={[styles.chipIconTile, { backgroundColor: colors.blueSoftBg }]}>
+                          <Ionicons name="location" size={18} color={colors.bluePrimary} />
+                        </View>
+                        <View>
+                          <Text style={[styles.chipPrimary, { color: colors.textPrimary }]}>
+                            Pakistan • GMT +5
+                          </Text>
+                          <Text style={[styles.chipSecondary, { color: colors.textMuted }]}>
+                            EU / NA Adjusted Hours
+                          </Text>
+                        </View>
+                      </View>
+                    </>
+                  ) : (
+                    <>
+                      <Animated.View
+                        pointerEvents="none"
+                        style={[
+                          styles.chip,
+                          styles.chip1,
+                          colors.shadowCard,
+                          {
+                            backgroundColor: colors.navbarBg,
+                            borderColor: colors.borderMedium,
+                            transform: [{ translateY: chip1Y }],
+                          },
+                        ]}
+                      >
+                        <View style={[styles.chipIconTile, { backgroundColor: colors.blueSoftBg }]}>
+                          <Ionicons name="shield-checkmark" size={18} color={colors.bluePrimary} />
+                        </View>
+                        <View>
+                          <Text style={[styles.chipPrimary, { color: colors.textPrimary }]}>
+                            {PROFILE.vouchesCount}+ Vouches
+                          </Text>
+                          <Text style={[styles.chipSecondary, { color: colors.textMuted }]}>
+                            0 De-vouches • Verified
+                          </Text>
+                        </View>
+                      </Animated.View>
+
+                      <Animated.View
+                        pointerEvents="none"
+                        style={[
+                          styles.chip,
+                          styles.chip2,
+                          colors.shadowCard,
+                          {
+                            backgroundColor: colors.navbarBg,
+                            borderColor: colors.borderMedium,
+                            transform: [{ translateY: chip2Y }],
+                          },
+                        ]}
+                      >
+                        <View style={[styles.chipIconTile, { backgroundColor: colors.blueSoftBg }]}>
+                          <Ionicons name="location" size={18} color={colors.bluePrimary} />
+                        </View>
+                        <View>
+                          <Text style={[styles.chipPrimary, { color: colors.textPrimary }]}>
+                            Pakistan • GMT +5
+                          </Text>
+                          <Text style={[styles.chipSecondary, { color: colors.textMuted }]}>
+                            EU / NA Adjusted Hours
+                          </Text>
+                        </View>
+                      </Animated.View>
+                    </>
+                  )
                 ) : null}
               </View>
             </RevealOnScroll>
@@ -429,9 +478,15 @@ export function HeroSection({ onNavigate, onScrollToSnapshot }: HeroSectionProps
           ]}
         >
           <Text style={[styles.scrollCueLabel, { color: colors.textMuted }]}>Scroll</Text>
-          <Animated.View style={{ transform: [{ translateY: cueY }] }}>
-            <Ionicons name="arrow-down" size={16} color={colors.blueSky} />
-          </Animated.View>
+          {Platform.OS === 'web' ? (
+            <View dataSet={{ anim: 'cue-bounce' }}>
+              <Ionicons name="arrow-down" size={16} color={colors.blueSky} />
+            </View>
+          ) : (
+            <Animated.View style={{ transform: [{ translateY: cueY }] }}>
+              <Ionicons name="arrow-down" size={16} color={colors.blueSky} />
+            </Animated.View>
+          )}
         </Pressable>
       </View>
     </View>
@@ -442,8 +497,6 @@ const styles = StyleSheet.create({
   section: {
     borderBottomWidth: 1,
     overflow: 'hidden',
-    paddingTop: 94,
-    paddingBottom: 42,
     justifyContent: 'center',
     position: 'relative',
   },
@@ -461,26 +514,26 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -120,
     left: -100,
-    width: 460,
-    height: 460,
-    borderRadius: 230,
+    width: 440,
+    height: 440,
+    borderRadius: 220,
   },
   glowBottomRight: {
     position: 'absolute',
     bottom: -140,
     right: -100,
-    width: 440,
-    height: 440,
-    borderRadius: 220,
+    width: 420,
+    height: 420,
+    borderRadius: 210,
   },
   container: {
     width: '100%',
     maxWidth: SPACING.maxContentWidth + 64,
     alignSelf: 'center',
-    gap: 28,
+    gap: 24,
   },
   heroGrid: {
-    gap: 36,
+    gap: 28,
     alignItems: 'center',
   },
   rowWide: {
@@ -507,53 +560,62 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   eyebrow: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
     letterSpacing: 1.2,
     textTransform: 'uppercase',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   heroHandle: {
-    fontSize: 64,
+    fontSize: 62,
     fontWeight: '900',
     letterSpacing: -2,
-    lineHeight: 72,
-    marginBottom: 10,
+    lineHeight: 70,
+    marginBottom: 8,
   },
   heroHandleMobile: {
-    fontSize: 48,
-    lineHeight: 54,
+    fontSize: 44,
+    lineHeight: 50,
+  },
+  heroHandleSmall: {
+    fontSize: 38,
+    lineHeight: 44,
   },
   typewriterRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 36,
-    marginBottom: 18,
+    minHeight: 32,
+    marginBottom: 14,
+    maxWidth: '100%',
   },
   typewriterText: {
-    fontSize: 23,
+    fontSize: 22,
     fontWeight: '800',
     letterSpacing: -0.3,
+    flexShrink: 1,
+  },
+  typewriterSmall: {
+    fontSize: 18,
   },
   cursor: {
     width: 3,
-    height: 24,
+    height: 22,
     marginLeft: 5,
     borderRadius: 2,
   },
   heroSubtitle: {
-    fontSize: 16.5,
-    lineHeight: 26,
-    marginBottom: 28,
+    fontSize: 16,
+    lineHeight: 25,
+    marginBottom: 24,
     maxWidth: 530,
   },
   actionsBlock: {
-    gap: 18,
+    gap: 16,
   },
   ctaRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 14,
+    gap: 12,
   },
   socialsRow: {
     flexDirection: 'row',
@@ -579,8 +641,8 @@ const styles = StyleSheet.create({
     height: 360,
   },
   portraitRootMobile: {
-    width: 190,
-    height: 190,
+    width: 172,
+    height: 172,
   },
   portraitDeco: {
     position: 'absolute',
@@ -602,7 +664,7 @@ const styles = StyleSheet.create({
     borderRadius: 26,
   },
   portraitFrameMobile: {
-    borderRadius: 95,
+    borderRadius: 86,
   },
   portraitImage: {
     width: '100%',
@@ -645,7 +707,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
     gap: 4,
-    marginTop: 8,
+    marginTop: 6,
     paddingVertical: 6,
     paddingHorizontal: 14,
   },

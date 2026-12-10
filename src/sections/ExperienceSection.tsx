@@ -1,7 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  Animated,
-  Easing,
   Platform,
   Pressable,
   StyleSheet,
@@ -23,18 +21,16 @@ import { HoverCard } from '../components/HoverCard';
 import { RevealOnScroll } from '../components/RevealOnScroll';
 import { SectionHeader } from '../components/SectionHeader';
 
-const USE_NATIVE_DRIVER = Platform.OS !== 'web';
-
 function TimelineCard({
   item,
   index,
   isLast,
-  pulseAnim,
+  isMobile,
 }: {
   item: ExperienceItem;
   index: number;
   isLast: boolean;
-  pulseAnim: Animated.Value;
+  isMobile: boolean;
 }) {
   const { colors } = useTheme();
   const isFeaturedMarker = item.category === 'executive' || Boolean(item.isOrigin);
@@ -49,34 +45,19 @@ function TimelineCard({
     ? 'briefcase'
     : 'people';
 
-  const pulseScale = pulseAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 1.35],
-  });
-  const pulseOpacity = pulseAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.55, 0],
-  });
-
   return (
     <View style={styles.timelineItem}>
-      {/* Vertical Timeline Rail & Unified Blue Marker */}
-      <View style={styles.railCol}>
+      {/* Vertical Timeline Rail & GPU CSS Pulsing Marker */}
+      <View style={[styles.railCol, isMobile ? styles.railColMobile : undefined]}>
         {!isLast ? (
           <View style={[styles.railLine, { backgroundColor: colors.borderMedium }]} />
         ) : null}
         <View style={styles.markerWrap}>
-          {isFeaturedMarker ? (
-            <Animated.View
+          {isFeaturedMarker && Platform.OS === 'web' ? (
+            <View
               pointerEvents="none"
-              style={[
-                styles.markerPulse,
-                {
-                  backgroundColor: colors.blueSky,
-                  opacity: pulseOpacity,
-                  transform: [{ scale: pulseScale }],
-                },
-              ]}
+              dataSet={{ anim: 'timeline-pulse' }}
+              style={[styles.markerPulse, { backgroundColor: colors.blueSky }]}
             />
           ) : null}
           <View
@@ -94,10 +75,10 @@ function TimelineCard({
       {/* Unified Card Scheme */}
       <RevealOnScroll
         variant="fade-up"
-        delay={Math.min(index * 45, 320)}
+        delay={Math.min(index * 35, 180)}
         style={styles.timelineCardWrap}
       >
-        <HoverCard style={styles.expCard}>
+        <HoverCard style={[styles.expCard, isMobile ? styles.expCardMobile : undefined]}>
           <View style={styles.expHeader}>
             <Text style={[styles.serverName, { color: colors.textPrimary }]}>{item.server}</Text>
             <View
@@ -137,21 +118,6 @@ export function ExperienceSection() {
   const isMobile = width < 560;
 
   const [selectedFilter, setSelectedFilter] = useState<ExperienceCategory>('all');
-  const filterTransition = useRef(new Animated.Value(1)).current;
-  const pulseAnim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.timing(pulseAnim, {
-        toValue: 1,
-        duration: 1800,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: USE_NATIVE_DRIVER,
-      })
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [pulseAnim]);
 
   const filteredItems =
     selectedFilter === 'all'
@@ -165,21 +131,6 @@ export function ExperienceSection() {
       item.category === 'staff_manager'
   );
   const communityItems = filteredItems.filter((item) => item.category === 'community');
-
-  const handleFilterChange = (category: ExperienceCategory) => {
-    if (category === selectedFilter) return;
-    filterTransition.setValue(0.15);
-    setSelectedFilter(category);
-  };
-
-  useEffect(() => {
-    Animated.timing(filterTransition, {
-      toValue: 1,
-      duration: 300,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: USE_NATIVE_DRIVER,
-    }).start();
-  }, [selectedFilter, filterTransition]);
 
   const showTwoColumns = selectedFilter === 'all' && isWide;
 
@@ -203,14 +154,14 @@ export function ExperienceSection() {
         />
 
         {/* Role Filter Bar */}
-        <RevealOnScroll variant="fade-up" delay={40}>
+        <RevealOnScroll variant="fade-up" delay={30}>
           <View style={styles.filterRow}>
             {EXPERIENCE_FILTERS.map((filter) => {
               const active = selectedFilter === filter.key;
               return (
                 <Pressable
                   key={filter.key}
-                  onPress={() => handleFilterChange(filter.key)}
+                  onPress={() => setSelectedFilter(filter.key)}
                   accessibilityRole="button"
                   style={[
                     styles.filterPill,
@@ -221,8 +172,8 @@ export function ExperienceSection() {
                     Platform.OS === 'web'
                       ? ({
                           cursor: 'pointer',
-                          transitionProperty: 'background-color, border-color, transform',
-                          transitionDuration: '160ms',
+                          transitionProperty: 'background-color, border-color',
+                          transitionDuration: '150ms',
                         } as unknown as ViewStyle)
                       : undefined,
                   ]}
@@ -241,20 +192,8 @@ export function ExperienceSection() {
           </View>
         </RevealOnScroll>
 
-        {/* Animated Timeline Columns */}
-        <Animated.View
-          style={{
-            opacity: filterTransition,
-            transform: [
-              {
-                translateY: filterTransition.interpolate({
-                  inputRange: [0.15, 1],
-                  outputRange: [12, 0],
-                }),
-              },
-            ],
-          }}
-        >
+        {/* Timeline Columns (key resets cleanly on filter change for instant GPU reveal) */}
+        <View key={selectedFilter}>
           {showTwoColumns ? (
             <View style={styles.twoColTimeline}>
               <View style={styles.timelineColumn}>
@@ -273,7 +212,7 @@ export function ExperienceSection() {
                     item={item}
                     index={idx}
                     isLast={idx === leadershipItems.length - 1}
-                    pulseAnim={pulseAnim}
+                    isMobile={isMobile}
                   />
                 ))}
               </View>
@@ -294,7 +233,7 @@ export function ExperienceSection() {
                     item={item}
                     index={idx}
                     isLast={idx === communityItems.length - 1}
-                    pulseAnim={pulseAnim}
+                    isMobile={isMobile}
                   />
                 ))}
               </View>
@@ -307,12 +246,12 @@ export function ExperienceSection() {
                   item={item}
                   index={idx}
                   isLast={idx === filteredItems.length - 1}
-                  pulseAnim={pulseAnim}
+                  isMobile={isMobile}
                 />
               ))}
             </View>
           )}
-        </Animated.View>
+        </View>
       </View>
     </View>
   );
@@ -330,17 +269,17 @@ const styles = StyleSheet.create({
   filterRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 28,
+    gap: 8,
+    marginBottom: 24,
   },
   filterPill: {
-    paddingHorizontal: 15,
-    paddingVertical: 9.5,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
     borderRadius: 999,
     borderWidth: 1.5,
   },
   filterText: {
-    fontSize: 13.5,
+    fontSize: 13,
     fontWeight: '700',
   },
   twoColTimeline: {
@@ -353,6 +292,7 @@ const styles = StyleSheet.create({
   },
   singleColTimeline: {
     maxWidth: 740,
+    width: '100%',
   },
   columnHeader: {
     flexDirection: 'row',
@@ -381,6 +321,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     position: 'relative',
   },
+  railColMobile: {
+    width: 22,
+  },
   railLine: {
     position: 'absolute',
     top: 24,
@@ -408,11 +351,14 @@ const styles = StyleSheet.create({
   },
   timelineCardWrap: {
     flex: 1,
-    paddingBottom: 14,
+    paddingBottom: 12,
   },
   expCard: {
     borderRadius: 14,
     padding: 16,
+  },
+  expCardMobile: {
+    padding: 14,
   },
   expHeader: {
     flexDirection: 'row',
@@ -423,7 +369,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   serverName: {
-    fontSize: 16.5,
+    fontSize: 16,
     fontWeight: '800',
   },
   tierBadge: {

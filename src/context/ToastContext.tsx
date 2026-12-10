@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
-import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from './ThemeContext';
 
@@ -54,7 +54,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <View style={styles.root}>
         {children}
         {message ? (
-          <View style={styles.overlay} pointerEvents="none">
+          <View
+            style={[
+              styles.overlay,
+              Platform.OS === 'web' ? ({ position: 'fixed' } as unknown as ViewStyle) : undefined,
+            ]}
+            pointerEvents="none"
+          >
             <Animated.View
               style={[
                 styles.toast,

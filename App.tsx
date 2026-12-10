@@ -15,9 +15,9 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { NAV_ITEMS, SectionId } from './src/data/portfolioData';
 import { SHADOWS } from './src/theme/theme';
-import { ScrollProvider, useScrollNotifier } from './src/context/ScrollContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { ToastProvider } from './src/context/ToastContext';
+import { injectWebPerformanceStyles } from './src/utils/webStyles';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { Preloader } from './src/components/Preloader';
 import { Navbar } from './src/components/Navbar';
@@ -31,6 +31,11 @@ import { PaymentSection } from './src/sections/PaymentSection';
 import { ContactSection } from './src/sections/ContactSection';
 
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
+
+// Inject native-scroll + GPU CSS keyframes as early as possible on web
+if (Platform.OS === 'web') {
+  injectWebPerformanceStyles();
+}
 
 function upsertMetaTag(name: string, content: string) {
   if (typeof document === 'undefined') return;
@@ -52,10 +57,10 @@ function PortfolioContent() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [showBackTop, setShowBackTop] = useState(false);
   const backTopAnim = useRef(new Animated.Value(0)).current;
-  const { notifyScroll } = useScrollNotifier();
 
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      injectWebPerformanceStyles();
       document.title = 'IDKIsKewl | Minecraft Community Manager Portfolio';
       upsertMetaTag(
         'description',
@@ -65,15 +70,64 @@ function PortfolioContent() {
     }
   }, [isDark]);
 
+  // Passive rAF-throttled root window scroll tracking on Web (zero layout thrashing)
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+
+    let ticking = false;
+
+    const updateFromScroll = () => {
+      ticking = false;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const scrolledPastTop = y > 24;
+      setIsScrolled((prev) => (prev === scrolledPastTop ? prev : scrolledPastTop));
+
+      const shouldShow = y > 340;
+      setShowBackTop((prev) => (prev === shouldShow ? prev : shouldShow));
+
+      let current: SectionId = 'about';
+      for (const item of NAV_ITEMS) {
+        const el = document.getElementById(item.id);
+        if (el) {
+          const top = el.getBoundingClientRect().top;
+          if (top <= 200) {
+            current = item.id;
+          }
+        }
+      }
+      setActiveSection((prev) => (prev === current ? prev : current));
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateFromScroll);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   useEffect(() => {
     Animated.timing(backTopAnim, {
       toValue: showBackTop ? 1 : 0,
-      duration: 200,
+      duration: 180,
       useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
   }, [backTopAnim, showBackTop]);
 
   const handleNavigate = useCallback((sectionId: SectionId) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+      const targetEl = document.getElementById(sectionId);
+      if (targetEl) {
+        const y = targetEl.getBoundingClientRect().top + window.scrollY - 80;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        setActiveSection(sectionId);
+      }
+      return;
+    }
+
     const targetY = sectionPositions.current[sectionId];
     if (typeof targetY === 'number' && scrollViewRef.current) {
       scrollViewRef.current.scrollTo({
@@ -85,6 +139,15 @@ function PortfolioContent() {
   }, []);
 
   const handleScrollToSnapshot = useCallback(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+      const el = document.getElementById('snapshot');
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 80;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+      return;
+    }
+
     scrollViewRef.current?.scrollTo({
       y: Math.max(0, snapshotYRef.current - 80),
       animated: true,
@@ -92,11 +155,17 @@ function PortfolioContent() {
   }, []);
 
   const handleScrollTop = useCallback(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setActiveSection('about');
+      return;
+    }
+
     scrollViewRef.current?.scrollTo({ y: 0, animated: true });
     setActiveSection('about');
   }, []);
 
-  const handleScroll = useCallback(
+  const handleNativeScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const { contentOffset } = event.nativeEvent;
       const scrolledPastTop = contentOffset.y > 24;
@@ -114,62 +183,87 @@ function PortfolioContent() {
         }
       }
       setActiveSection((prev) => (prev === current ? prev : current));
-      notifyScroll(contentOffset.y);
     },
-    [notifyScroll]
+    []
   );
 
   const registerSection = (id: SectionId) => (y: number) => {
     sectionPositions.current[id] = y;
   };
 
+  const pageSections = (
+    <>
+      <HeroSection
+        onNavigate={handleNavigate}
+        onScrollToSnapshot={handleScrollToSnapshot}
+      />
+
+      <View
+        nativeID="snapshot"
+        onLayout={(e) => {
+          snapshotYRef.current = e.nativeEvent.layout.y;
+        }}
+      >
+        <SnapshotSection />
+      </View>
+
+      <View
+        nativeID="about"
+        onLayout={(e) => registerSection('about')(e.nativeEvent.layout.y)}
+      >
+        <AboutSection onNavigate={handleNavigate} />
+      </View>
+
+      <View
+        nativeID="services"
+        onLayout={(e) => registerSection('services')(e.nativeEvent.layout.y)}
+      >
+        <ServicesSection onNavigate={handleNavigate} />
+      </View>
+
+      <View
+        nativeID="experience"
+        onLayout={(e) => registerSection('experience')(e.nativeEvent.layout.y)}
+      >
+        <ExperienceSection />
+      </View>
+
+      <View
+        nativeID="payment"
+        onLayout={(e) => registerSection('payment')(e.nativeEvent.layout.y)}
+      >
+        <PaymentSection onNavigate={handleNavigate} />
+      </View>
+
+      <View
+        nativeID="contact"
+        onLayout={(e) => registerSection('contact')(e.nativeEvent.layout.y)}
+      >
+        <ContactSection />
+      </View>
+
+      <Footer onNavigate={handleNavigate} onScrollTop={handleScrollTop} />
+    </>
+  );
+
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.canvas }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Preloader />
-      <ScrollView
-        ref={scrollViewRef}
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
-        showsVerticalScrollIndicator={Platform.OS === 'web'}
-      >
-        <HeroSection
-          onNavigate={handleNavigate}
-          onScrollToSnapshot={handleScrollToSnapshot}
-        />
 
-        <View
-          onLayout={(e) => {
-            snapshotYRef.current = e.nativeEvent.layout.y;
-          }}
+      {Platform.OS === 'web' ? (
+        <View style={styles.webFlow}>{pageSections}</View>
+      ) : (
+        <ScrollView
+          ref={scrollViewRef}
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          onScroll={handleNativeScroll}
+          scrollEventThrottle={32}
         >
-          <SnapshotSection />
-        </View>
-
-        <View onLayout={(e) => registerSection('about')(e.nativeEvent.layout.y)}>
-          <AboutSection onNavigate={handleNavigate} />
-        </View>
-
-        <View onLayout={(e) => registerSection('services')(e.nativeEvent.layout.y)}>
-          <ServicesSection onNavigate={handleNavigate} />
-        </View>
-
-        <View onLayout={(e) => registerSection('experience')(e.nativeEvent.layout.y)}>
-          <ExperienceSection />
-        </View>
-
-        <View onLayout={(e) => registerSection('payment')(e.nativeEvent.layout.y)}>
-          <PaymentSection onNavigate={handleNavigate} />
-        </View>
-
-        <View onLayout={(e) => registerSection('contact')(e.nativeEvent.layout.y)}>
-          <ContactSection />
-        </View>
-
-        <Footer onNavigate={handleNavigate} onScrollTop={handleScrollTop} />
-      </ScrollView>
+          {pageSections}
+        </ScrollView>
+      )}
 
       <Navbar
         activeSection={activeSection}
@@ -182,6 +276,7 @@ function PortfolioContent() {
         pointerEvents={showBackTop ? 'auto' : 'none'}
         style={[
           styles.fabWrap,
+          Platform.OS === 'web' ? ({ position: 'fixed' } as unknown as ViewStyle) : undefined,
           {
             opacity: backTopAnim,
             transform: [
@@ -223,9 +318,7 @@ export default function App() {
     <ErrorBoundary>
       <ThemeProvider>
         <ToastProvider>
-          <ScrollProvider>
-            <PortfolioContent />
-          </ScrollProvider>
+          <PortfolioContent />
         </ToastProvider>
       </ThemeProvider>
     </ErrorBoundary>
@@ -235,6 +328,9 @@ export default function App() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+  },
+  webFlow: {
+    width: '100%',
   },
   scrollView: {
     flex: 1,

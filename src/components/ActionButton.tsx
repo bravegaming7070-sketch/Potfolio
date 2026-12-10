@@ -36,15 +36,6 @@ export function ActionButton({
   const [hovered, setHovered] = useState(false);
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
-  const animateScale = (toValue: number) => {
-    Animated.spring(scaleAnim, {
-      toValue,
-      friction: 7,
-      tension: 180,
-      useNativeDriver: USE_NATIVE_DRIVER,
-    }).start();
-  };
-
   const getColors = () => {
     if (variant === 'emerald') {
       return {
@@ -69,22 +60,64 @@ export function ActionButton({
 
   const palette = getColors();
 
+  if (Platform.OS === 'web') {
+    return (
+      <View style={style}>
+        <Pressable
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          dataSet={{ actionBtn: 'true' }}
+          onHoverIn={() => setHovered(true)}
+          onHoverOut={() => setHovered(false)}
+          style={[
+            styles.base,
+            compact ? styles.compact : styles.regular,
+            variant === 'primary' ? SHADOWS.buttonPrimary : undefined,
+            {
+              backgroundColor: palette.bg,
+              borderColor: palette.border,
+            },
+            ({ cursor: 'pointer' } as unknown as ViewStyle),
+          ]}
+        >
+          <View style={styles.innerRow}>
+            {iconName ? (
+              <Ionicons name={iconName} size={compact ? 16 : 18} color={palette.text} />
+            ) : null}
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.label,
+                compact ? styles.labelCompact : undefined,
+                { color: palette.text },
+              ]}
+            >
+              {label}
+            </Text>
+          </View>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const animateScale = (toValue: number) => {
+    Animated.spring(scaleAnim, {
+      toValue,
+      friction: 7,
+      tension: 180,
+      useNativeDriver: USE_NATIVE_DRIVER,
+    }).start();
+  };
+
   return (
     <Animated.View style={[{ transform: [{ scale: scaleAnim }] }, style]}>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={label}
-        onHoverIn={() => {
-          setHovered(true);
-          animateScale(1.03);
-        }}
-        onHoverOut={() => {
-          setHovered(false);
-          animateScale(1);
-        }}
         onPressIn={() => animateScale(0.96)}
-        onPressOut={() => animateScale(hovered ? 1.03 : 1)}
+        onPressOut={() => animateScale(1)}
         style={[
           styles.base,
           compact ? styles.compact : styles.regular,
@@ -93,13 +126,6 @@ export function ActionButton({
             backgroundColor: palette.bg,
             borderColor: palette.border,
           },
-          Platform.OS === 'web'
-            ? ({
-                cursor: 'pointer',
-                transitionProperty: 'background-color, box-shadow',
-                transitionDuration: '180ms',
-              } as unknown as ViewStyle)
-            : undefined,
         ]}
       >
         <View style={styles.innerRow}>
@@ -107,6 +133,7 @@ export function ActionButton({
             <Ionicons name={iconName} size={compact ? 16 : 18} color={palette.text} />
           ) : null}
           <Text
+            numberOfLines={1}
             style={[
               styles.label,
               compact ? styles.labelCompact : undefined,
@@ -134,7 +161,7 @@ const styles = StyleSheet.create({
   },
   compact: {
     paddingVertical: 9,
-    paddingHorizontal: 15,
+    paddingHorizontal: 14,
     borderRadius: 10,
   },
   innerRow: {

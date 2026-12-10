@@ -25,6 +25,7 @@ export function Navbar({ activeSection, isScrolled, onNavigate }: NavbarProps) {
   const { width } = useWindowDimensions();
   const isCompact = width < 920;
   const isWideDesktop = width >= 1080;
+  const isSmallPhone = width < 400;
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLinkPress = (id: SectionId) => {
@@ -32,8 +33,14 @@ export function Navbar({ activeSection, isScrolled, onNavigate }: NavbarProps) {
     onNavigate(id);
   };
 
+  // Solid-enough translucent surface on mobile (where blur is disabled for 60fps),
+  // glass-blurred on desktop fine-pointer devices.
   const pillSurfaceStyle = {
-    backgroundColor: isDark
+    backgroundColor: isCompact
+      ? isDark
+        ? 'rgba(14, 30, 62, 0.94)'
+        : 'rgba(255, 255, 255, 0.94)'
+      : isDark
       ? isScrolled
         ? 'rgba(14, 30, 62, 0.72)'
         : 'rgba(14, 30, 62, 0.45)'
@@ -44,10 +51,10 @@ export function Navbar({ activeSection, isScrolled, onNavigate }: NavbarProps) {
   };
 
   const glassBlurStyle =
-    Platform.OS === 'web'
+    Platform.OS === 'web' && !isCompact
       ? ({
-          backdropFilter: 'blur(16px) saturate(1.6)',
-          WebkitBackdropFilter: 'blur(16px) saturate(1.6)',
+          backdropFilter: 'blur(14px) saturate(1.5)',
+          WebkitBackdropFilter: 'blur(14px) saturate(1.5)',
         } as unknown as ViewStyle)
       : undefined;
 
@@ -55,15 +62,27 @@ export function Navbar({ activeSection, isScrolled, onNavigate }: NavbarProps) {
     NAV_ITEMS.find((item) => item.id === activeSection)?.label ?? 'Menu';
 
   return (
-    <View style={styles.wrapper} pointerEvents="box-none">
-      <View style={styles.inner} pointerEvents="box-none">
+    <View
+      style={[
+        styles.wrapper,
+        Platform.OS === 'web' ? ({ position: 'fixed' } as unknown as ViewStyle) : undefined,
+      ]}
+      pointerEvents="box-none"
+    >
+      <View
+        style={[
+          styles.inner,
+          { paddingHorizontal: isSmallPhone ? 12 : 20 },
+        ]}
+        pointerEvents="box-none"
+      >
         {!isCompact ? (
           <>
-            {/* Invisible spacer to keep the nav pill centered on wide screens */}
             {isWideDesktop ? <View style={styles.leftSpacer} pointerEvents="none" /> : null}
 
             {/* Centered Transparent Pill Navbar */}
             <View
+              dataSet={{ glass: 'true' }}
               style={[
                 styles.navPill,
                 isScrolled ? SHADOWS.navbar : undefined,
@@ -161,16 +180,18 @@ export function Navbar({ activeSection, isScrolled, onNavigate }: NavbarProps) {
                 styles.mobileMenuPill,
                 SHADOWS.navbar,
                 pillSurfaceStyle,
-                glassBlurStyle,
                 Platform.OS === 'web' ? ({ cursor: 'pointer' } as unknown as ViewStyle) : undefined,
               ]}
             >
               <Ionicons
                 name={menuOpen ? 'close' : 'menu'}
-                size={19}
+                size={18}
                 color={colors.textPrimary}
               />
-              <Text style={[styles.mobileMenuPillText, { color: colors.textPrimary }]}>
+              <Text
+                numberOfLines={1}
+                style={[styles.mobileMenuPillText, { color: colors.textPrimary }]}
+              >
                 {activeItemLabel}
               </Text>
               <Ionicons
@@ -220,12 +241,12 @@ export function Navbar({ activeSection, isScrolled, onNavigate }: NavbarProps) {
             styles.mobileDrawer,
             colors.shadowCardHover,
             {
+              marginHorizontal: isSmallPhone ? 12 : 20,
               borderColor: colors.borderMedium,
               backgroundColor: isDark
-                ? 'rgba(14, 30, 62, 0.94)'
-                : 'rgba(255, 255, 255, 0.94)',
+                ? 'rgba(14, 30, 62, 0.98)'
+                : 'rgba(255, 255, 255, 0.98)',
             },
-            glassBlurStyle,
           ]}
         >
           {NAV_ITEMS.map((item) => {
@@ -275,13 +296,12 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: SPACING.maxContentWidth + 64,
     alignSelf: 'center',
-    paddingHorizontal: 20,
     paddingTop: 14,
     paddingBottom: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 14,
+    gap: 10,
   },
   leftSpacer: {
     flex: 1,
@@ -341,20 +361,24 @@ const styles = StyleSheet.create({
   mobileMenuPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 14,
+    gap: 7,
+    paddingHorizontal: 13,
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1.5,
+    maxWidth: '52%',
+    flexShrink: 1,
   },
   mobileMenuPillText: {
-    fontSize: 13.5,
+    fontSize: 13,
     fontWeight: '700',
+    flexShrink: 1,
   },
   mobileRight: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flexShrink: 0,
   },
   themeIconOnly: {
     width: 36,
@@ -365,7 +389,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   mobileDrawer: {
-    marginHorizontal: 20,
     marginTop: 4,
     padding: 10,
     borderRadius: 18,

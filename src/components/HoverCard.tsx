@@ -15,6 +15,55 @@ export function HoverCard({ children, style, onPress }: HoverCardProps) {
   const [hovered, setHovered] = useState(false);
   const liftAnim = useRef(new Animated.Value(0)).current;
 
+  if (Platform.OS === 'web') {
+    const webStyle = [
+      colors.shadowCard,
+      styles.baseCard,
+      {
+        backgroundColor: colors.cardBg,
+        borderColor: colors.borderLight,
+      },
+      style,
+      ({
+        cursor: onPress ? 'pointer' : 'default',
+        '--idk-accent': colors.bluePrimary,
+      } as unknown as ViewStyle),
+    ];
+
+    const stripe = (
+      <View
+        pointerEvents="none"
+        dataSet={{ cardStripe: 'true' }}
+        style={[
+          styles.accentStripe,
+          styles.webStripeHidden,
+          { backgroundColor: colors.bluePrimary },
+        ]}
+      />
+    );
+
+    if (!onPress) {
+      return (
+        <View dataSet={{ hoverCard: 'true' }} style={webStyle}>
+          {stripe}
+          {children}
+        </View>
+      );
+    }
+
+    return (
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        dataSet={{ hoverCard: 'true' }}
+        style={webStyle}
+      >
+        {stripe}
+        {children}
+      </Pressable>
+    );
+  }
+
   const handleHover = (isHovering: boolean) => {
     setHovered(isHovering);
     Animated.spring(liftAnim, {
@@ -30,11 +79,6 @@ export function HoverCard({ children, style, onPress }: HoverCardProps) {
     outputRange: [0, -5],
   });
 
-  const scale = liftAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 1.008],
-  });
-
   const cardStyles = [
     colors.shadowCard,
     hovered ? colors.shadowCardHover : undefined,
@@ -45,13 +89,6 @@ export function HoverCard({ children, style, onPress }: HoverCardProps) {
     },
     style,
     hovered ? { borderColor: colors.bluePrimary } : undefined,
-    Platform.OS === 'web'
-      ? ({
-          cursor: onPress ? 'pointer' : 'default',
-          transitionProperty: 'border-color, box-shadow',
-          transitionDuration: '200ms',
-        } as unknown as ViewStyle)
-      : undefined,
   ];
 
   const accentStripe = (
@@ -68,26 +105,11 @@ export function HoverCard({ children, style, onPress }: HoverCardProps) {
   );
 
   if (!onPress) {
-    const webHoverProps =
-      Platform.OS === 'web'
-        ? ({
-            onMouseEnter: () => handleHover(true),
-            onMouseLeave: () => handleHover(false),
-          } as Record<string, unknown>)
-        : {};
-
-    return (
-      <Animated.View style={{ transform: [{ translateY }, { scale }] }}>
-        <View style={cardStyles} {...webHoverProps}>
-          {accentStripe}
-          {children}
-        </View>
-      </Animated.View>
-    );
+    return <View style={cardStyles}>{children}</View>;
   }
 
   return (
-    <Animated.View style={{ transform: [{ translateY }, { scale }] }}>
+    <Animated.View style={{ transform: [{ translateY }] }}>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
@@ -115,5 +137,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: 3.5,
     zIndex: 10,
+  },
+  webStripeHidden: {
+    opacity: 0,
   },
 });

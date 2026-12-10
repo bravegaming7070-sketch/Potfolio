@@ -35,6 +35,7 @@ export function Footer({ onNavigate, onScrollTop }: FooterProps) {
         {
           backgroundColor: colors.canvas,
           paddingHorizontal: isMobile ? SPACING.horizontalMobile : SPACING.horizontalDesktop,
+          paddingBottom: isMobile ? 78 : 34,
         },
       ]}
     >
@@ -72,7 +73,7 @@ export function Footer({ onNavigate, onScrollTop }: FooterProps) {
           </Pressable>
 
           {/* Quick Links */}
-          <View style={styles.linksRow}>
+          <View style={[styles.linksRow, isMobile ? styles.linksRowMobile : undefined]}>
             {NAV_ITEMS.map((item) => (
               <Text
                 key={item.id}
@@ -185,6 +186,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 18,
+    maxWidth: '100%',
+    flexShrink: 1,
+  },
+  linksRowMobile: {
+    gap: 12,
+    width: '100%',
   },
   navLink: {
     fontSize: 13.5,

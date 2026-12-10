@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import {
+  KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -239,7 +241,14 @@ export function ContactSection() {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.channelLabel, { color: colors.textMuted }]}>Email</Text>
-                    <Text style={[styles.channelValue, { color: colors.textPrimary }]}>
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        styles.channelValue,
+                        isMobile ? styles.channelValueMobile : undefined,
+                        { color: colors.textPrimary },
+                      ]}
+                    >
                       {PROFILE.email}
                     </Text>
                     <Text style={[styles.channelMeta, { color: colors.textSecondary }]}>
@@ -277,7 +286,10 @@ export function ContactSection() {
         animationType="fade"
         onRequestClose={() => setEmailModalOpen(false)}
       >
-        <View style={styles.modalBackdrop}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.modalBackdrop}
+        >
           <Pressable
             style={styles.backdropDismiss}
             onPress={() => setEmailModalOpen(false)}
@@ -293,96 +305,102 @@ export function ContactSection() {
               },
             ]}
           >
-            <View style={styles.modalHeader}>
-              <View style={styles.modalTitleRow}>
-                <View style={[styles.modalIcon, { backgroundColor: colors.blueSoftBg }]}>
-                  <Ionicons name="mail-open-outline" size={20} color={colors.bluePrimary} />
+            <ScrollView
+              bounces={false}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View style={styles.modalHeader}>
+                <View style={styles.modalTitleRow}>
+                  <View style={[styles.modalIcon, { backgroundColor: colors.blueSoftBg }]}>
+                    <Ionicons name="mail-open-outline" size={20} color={colors.bluePrimary} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
+                      Send Email to {PROFILE.handle}
+                    </Text>
+                    <Text style={[styles.modalRecipient, { color: colors.blueSky }]}>
+                      {PROFILE.email}
+                    </Text>
+                  </View>
                 </View>
-                <View>
-                  <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
-                    Send Email to {PROFILE.handle}
-                  </Text>
-                  <Text style={[styles.modalRecipient, { color: colors.blueSky }]}>
-                    {PROFILE.email}
-                  </Text>
-                </View>
+                <Pressable
+                  onPress={() => setEmailModalOpen(false)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close email popup"
+                  style={[
+                    styles.closeButton,
+                    {
+                      backgroundColor: colors.cardInnerBg,
+                      borderColor: colors.borderLight,
+                    },
+                    Platform.OS === 'web'
+                      ? ({ cursor: 'pointer' } as unknown as ViewStyle)
+                      : undefined,
+                  ]}
+                >
+                  <Ionicons name="close" size={18} color={colors.textPrimary} />
+                </Pressable>
               </View>
-              <Pressable
-                onPress={() => setEmailModalOpen(false)}
-                accessibilityRole="button"
-                accessibilityLabel="Close email popup"
-                style={[
-                  styles.closeButton,
-                  {
-                    backgroundColor: colors.cardInnerBg,
-                    borderColor: colors.borderLight,
-                  },
-                  Platform.OS === 'web'
-                    ? ({ cursor: 'pointer' } as unknown as ViewStyle)
-                    : undefined,
-                ]}
-              >
-                <Ionicons name="close" size={18} color={colors.textPrimary} />
-              </Pressable>
-            </View>
 
-            <View style={styles.modalField}>
-              <Text style={[styles.modalFieldLabel, { color: colors.textSecondary }]}>Subject</Text>
-              <TextInput
-                value={emailSubject}
-                onChangeText={setEmailSubject}
-                placeholder="Community Management Inquiry"
-                placeholderTextColor={colors.textMuted}
-                style={[
-                  styles.modalInput,
-                  {
-                    backgroundColor: colors.cardInnerBg,
-                    borderColor: colors.borderLight,
-                    color: colors.textPrimary,
-                  },
-                ]}
-              />
-            </View>
+              <View style={styles.modalField}>
+                <Text style={[styles.modalFieldLabel, { color: colors.textSecondary }]}>Subject</Text>
+                <TextInput
+                  value={emailSubject}
+                  onChangeText={setEmailSubject}
+                  placeholder="Community Management Inquiry"
+                  placeholderTextColor={colors.textMuted}
+                  style={[
+                    styles.modalInput,
+                    {
+                      backgroundColor: colors.cardInnerBg,
+                      borderColor: colors.borderLight,
+                      color: colors.textPrimary,
+                    },
+                  ]}
+                />
+              </View>
 
-            <View style={styles.modalField}>
-              <Text style={[styles.modalFieldLabel, { color: colors.textSecondary }]}>
-                Message (Optional)
-              </Text>
-              <TextInput
-                value={emailBody}
-                onChangeText={setEmailBody}
-                multiline
-                numberOfLines={4}
-                placeholder="Write your message..."
-                placeholderTextColor={colors.textMuted}
-                style={[
-                  styles.modalInput,
-                  styles.modalTextarea,
-                  {
-                    backgroundColor: colors.cardInnerBg,
-                    borderColor: colors.borderLight,
-                    color: colors.textPrimary,
-                  },
-                ]}
-              />
-            </View>
+              <View style={styles.modalField}>
+                <Text style={[styles.modalFieldLabel, { color: colors.textSecondary }]}>
+                  Message (Optional)
+                </Text>
+                <TextInput
+                  value={emailBody}
+                  onChangeText={setEmailBody}
+                  multiline
+                  numberOfLines={4}
+                  placeholder="Write your message..."
+                  placeholderTextColor={colors.textMuted}
+                  style={[
+                    styles.modalInput,
+                    styles.modalTextarea,
+                    {
+                      backgroundColor: colors.cardInnerBg,
+                      borderColor: colors.borderLight,
+                      color: colors.textPrimary,
+                    },
+                  ]}
+                />
+              </View>
 
-            <View style={styles.modalActions}>
-              <ActionButton
-                label="Open in Gmail"
-                iconName="logo-google"
-                variant="primary"
-                onPress={handleOpenGmail}
-              />
-              <ActionButton
-                label={copiedKey === 'modal-email' ? 'Copied!' : 'Copy Email'}
-                iconName={copiedKey === 'modal-email' ? 'checkmark-circle' : 'copy-outline'}
-                variant={copiedKey === 'modal-email' ? 'emerald' : 'secondary'}
-                onPress={() => handleCopy('modal-email', PROFILE.email, 'Email address')}
-              />
-            </View>
+              <View style={styles.modalActions}>
+                <ActionButton
+                  label="Open in Gmail"
+                  iconName="logo-google"
+                  variant="primary"
+                  onPress={handleOpenGmail}
+                />
+                <ActionButton
+                  label={copiedKey === 'modal-email' ? 'Copied!' : 'Copy Email'}
+                  iconName={copiedKey === 'modal-email' ? 'checkmark-circle' : 'copy-outline'}
+                  variant={copiedKey === 'modal-email' ? 'emerald' : 'secondary'}
+                  onPress={() => handleCopy('modal-email', PROFILE.email, 'Email address')}
+                />
+              </View>
+            </ScrollView>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
@@ -511,6 +529,9 @@ const styles = StyleSheet.create({
     fontSize: 16.5,
     fontWeight: '800',
   },
+  channelValueMobile: {
+    fontSize: 14,
+  },
   channelMeta: {
     fontSize: 12.5,
     marginTop: 2,
@@ -537,9 +558,10 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 500,
+    maxHeight: '88%',
     borderRadius: 22,
     borderWidth: 1.5,
-    padding: 24,
+    padding: 22,
     zIndex: 2,
   },
   modalHeader: {
